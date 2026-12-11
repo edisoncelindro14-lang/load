@@ -161,7 +161,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
         className="relative bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-3xl overflow-hidden mb-8">
         <div className="px-6 py-10 sm:px-12 sm:py-16">
           <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900">
-            KABARO<span className="text-indigo-600"> ONLINE SHOP!</span>
+            KONECT<span className="text-indigo-600"> ONLINE SHOP!</span>
           </h1>
           <p className="text-gray-500 mt-3 text-lg">Browse and purchase prepaid load and SIM cards for all networks.</p>
           <div className="flex gap-3 mt-6">
@@ -274,7 +274,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
       {/* CTA */}
       {!currentMember && (
         <section className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-8 text-center text-white mb-8">
-          <h2 className="text-2xl font-bold">Join Kabaro & unlock member perks</h2>
+          <h2 className="text-2xl font-bold">Join Konect & unlock member perks</h2>
           <p className="text-indigo-100 mt-2">Create an account to track orders, save favorites, and get exclusive member-only deals.</p>
           <div className="flex justify-center gap-3 mt-6">
             <Link to="/Register"><Button className="bg-white text-indigo-600 hover:bg-indigo-50">Create Free Account</Button></Link>

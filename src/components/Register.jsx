@@ -67,8 +67,8 @@ export default function Register() {
         </Link>
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
           <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-8 text-center">
-            <img src={LOGO_URL} alt="Kabaro Load" className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover shadow-lg" />
-            <h1 className="text-2xl font-bold text-white">Kabaro Load Registration Form</h1>
+            <img src={LOGO_URL} alt="Konect" className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover shadow-lg" />
+            <h1 className="text-2xl font-bold text-white">Konect Registration Form</h1>
           </div>
           <form onSubmit={submit} className="p-8 space-y-5">
             <div className="space-y-2">

@@ -69,8 +69,8 @@ export default function Layout({ children, currentPageName }) {
       {/* Mobile header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-xl border-b border-gray-100 z-50 px-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src={LOGO_URL} alt="Kabaro Load" className="w-10 h-10 rounded-xl object-cover" />
-          <span className="font-bold text-xl text-gray-900">Kabaro Load</span>
+          <img src={LOGO_URL} alt="Konect" className="w-10 h-10 rounded-xl object-cover" />
+          <span className="font-bold text-xl text-gray-900">Konect</span>
         </div>
         <button onClick={() => setMobileOpen(true)} className="p-2 rounded-lg hover:bg-gray-100">
           <Menu className="w-6 h-6 text-gray-700" />
@@ -81,9 +81,9 @@ export default function Layout({ children, currentPageName }) {
       <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-gray-100 flex-col z-40">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <img src={LOGO_URL} alt="Kabaro Load" className="w-10 h-10 rounded-xl object-cover" />
+            <img src={LOGO_URL} alt="Konect" className="w-10 h-10 rounded-xl object-cover" />
             <div>
-              <p className="font-bold text-xl text-gray-900">Kabaro Load</p>
+              <p className="font-bold text-xl text-gray-900">Konect</p>
               <p className="text-xs text-gray-500">Load & SIM Online Shop</p>
             </div>
           </div>
@@ -126,8 +126,8 @@ export default function Layout({ children, currentPageName }) {
             >
               <div className="p-6 border-b border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <img src={LOGO_URL} alt="Kabaro Load" className="w-10 h-10 rounded-xl object-cover" />
-                  <span className="font-bold text-xl text-gray-900">Kabaro Load</span>
+                  <img src={LOGO_URL} alt="Konect" className="w-10 h-10 rounded-xl object-cover" />
+                  <span className="font-bold text-xl text-gray-900">Konect</span>
                 </div>
                 <button onClick={() => setMobileOpen(false)} className="p-2 rounded-lg hover:bg-gray-100">
                   <X className="w-5 h-5" />

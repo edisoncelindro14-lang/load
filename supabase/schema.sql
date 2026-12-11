@@ -1,5 +1,5 @@
 -- ============================================================
--- Kabaro Load — complete Supabase schema
+-- Konect — complete Supabase schema
 -- Run this whole file once in the Supabase SQL Editor
 -- (Dashboard → SQL Editor → New query → paste → Run).
 -- It is idempotent: safe to run again on an existing project.

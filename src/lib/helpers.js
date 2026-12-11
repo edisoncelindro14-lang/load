@@ -1,4 +1,4 @@
-// Kabaro Load — Helpers & Product Catalog
+// Konect — Helpers & Product Catalog
 
 export const money = n => `₱${Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
@@ -67,7 +67,7 @@ export const TRANSACTION_TYPES = {
 };
 
 // Wallet balance = sum of completed transactions for a member, EXCLUDING
-// `purchase` rows. Purchases paid via PayMongo ("Pay to Kabaro") are paid
+// `purchase` rows. Purchases paid via PayMongo ("Pay to Konect") are paid
 // externally and must NOT deduct from the wallet — only `withdrawal` (wallet
 // payments) and top-ups/adjustments affect the balance.
 export function calculateWalletBalance(transactions, memberId) {
@@ -186,7 +186,7 @@ export const productCategory = p => (isJoytelRecharge(p) ? "load" : p?.category 
 export const joytelBadgeLabel = p => (isJoytelRecharge(p) ? "Load" : Number(p?.joytel_type) === 1 ? "SIM" : "eSIM");
 /** Long JoyTel type name for product details (Physical SIM, eSIM or Load). */
 export const joytelTypeName = p => (isJoytelRecharge(p) ? "Load" : Number(p?.joytel_type) === 1 ? "Physical SIM" : "eSIM");
-/** Network label shown in the shop: JoyTel products are branded as Kabaro. */
-export const networkLabel = n => (n === "JoyTel" ? "Kabaro" : n);
-/** Customer-facing copy: the supplier name JoyTel is shown as Kabaro. */
-export const brandText = s => String(s ?? "").replace(/joytel/gi, "Kabaro");
+/** Network label shown in the shop: JoyTel products are branded as Konect. */
+export const networkLabel = n => (n === "JoyTel" ? "Konect" : n);
+/** Customer-facing copy: the supplier name JoyTel is shown as Konect. */
+export const brandText = s => String(s ?? "").replace(/joytel/gi, "Konect");

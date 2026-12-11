@@ -130,7 +130,7 @@ export default function ProductCard({
             <p className="line-clamp-2 break-words text-sm font-bold text-gray-900 sm:text-[15px]">{cardName(product.name)}</p>
             {showJoytelBadge && product.joytel_enabled && (
               <span className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-blue-700 ring-1 ring-blue-100">
-                <Radio className="w-2.5 h-2.5" /> Kabaro {joytelBadgeLabel(product)}
+                <Radio className="w-2.5 h-2.5" /> Konect {joytelBadgeLabel(product)}
               </span>
             )}
           </div>

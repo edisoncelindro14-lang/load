@@ -180,7 +180,7 @@ export default function Products() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Kabaro Shop</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Konect Shop</h1>
           <p className="text-gray-500 mt-2">Browse and purchase prepaid load and SIM cards for all networks.</p>
         </div>
         {canManage && (

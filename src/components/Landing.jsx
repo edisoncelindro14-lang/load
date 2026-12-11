@@ -30,8 +30,8 @@ export default function Landing() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/30 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={LOGO_URL} alt="Kabaro Load" className="w-10 h-10 rounded-xl object-cover" />
-            <span className="font-bold text-xl">Kabaro Load</span>
+            <img src={LOGO_URL} alt="Konect" className="w-10 h-10 rounded-xl object-cover" />
+            <span className="font-bold text-xl">Konect</span>
           </div>
           <div className="flex items-center gap-3">
             <Link to="/MemberLogin">
@@ -57,7 +57,7 @@ export default function Landing() {
           className="relative max-w-4xl mx-auto"
         >
           <div className="flex justify-center mb-6">
-            <img src={LOGO_URL} alt="Kabaro Load" className="w-40 h-40 rounded-3xl object-cover shadow-2xl" />
+            <img src={LOGO_URL} alt="Konect" className="w-40 h-40 rounded-3xl object-cover shadow-2xl" />
           </div>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold leading-tight mb-6">
             Buy Load & SIM Cards
@@ -106,7 +106,7 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl font-bold text-center mb-12"
           >
-            Why Choose Kabaro Load?
+            Why Choose Konect?
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {FEATURES.map((f, i) => (
@@ -155,7 +155,7 @@ export default function Landing() {
       </section>
 
       <footer className="py-8 px-4 border-t border-white/10 text-center text-gray-500 text-sm">
-        © {new Date().getFullYear()} Kabaro Load. All rights reserved.
+        © {new Date().getFullYear()} Konect. All rights reserved.
       </footer>
     </div>
   );

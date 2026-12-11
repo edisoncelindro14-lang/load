@@ -199,12 +199,12 @@ export default function ProductDetail({ productId }) {
 
           {product.description && <p className="text-gray-600 mt-4 leading-relaxed">{brandText(product.description)}</p>}
 
-          {/* Kabaro order details (admin only) */}
+          {/* Konect order details (admin only) */}
           {canManage && product.joytel_enabled && (
             <div className="mt-4 p-4 bg-blue-50 border border-blue-100 rounded-2xl">
               <div className="flex items-center gap-2 mb-2">
                 <Radio className="w-4 h-4 text-blue-600" />
-                <span className="text-sm font-bold text-blue-700">Kabaro Product</span>
+                <span className="text-sm font-bold text-blue-700">Konect Product</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 {product.joytel_product_code && (
@@ -288,7 +288,7 @@ export default function ProductDetail({ productId }) {
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <Button onClick={() => handleBuyNow("kabaro")} disabled={buying} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white h-12 rounded-xl font-bold">
-                  {buying ? "Placing..." : <><ShoppingCart className="w-5 h-5 mr-2" /> Pay to Kabaro</>}
+                  {buying ? "Placing..." : <><ShoppingCart className="w-5 h-5 mr-2" /> Pay to Konect</>}
                 </Button>
                 <Button onClick={() => handleBuyNow("wallet")} disabled={buying || walletBalance < total} className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white h-12 rounded-xl font-bold disabled:opacity-40 disabled:cursor-not-allowed">
                   {buying ? "Placing..." : <><Check className="w-5 h-5 mr-2" /> Pay from Wallet</>}
