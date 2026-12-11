@@ -13,8 +13,8 @@ body::before {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-image: url('https://media.base44.com/images/public/6ad38f1ede80e3bf94df27f2/3c1017da3_joytel_screenshot.jpg');
-  background-size: cover;
+  background-image: url('https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png');
+  background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
   opacity: 0.08;

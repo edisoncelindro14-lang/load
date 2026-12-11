@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, LogIn, Smartphone, ShoppingCart, Zap, Shield } from "lucide-react";
 import { Button } from "./ui";
 
-const LOGO_URL = "https://media.base44.com/images/public/6a9f6514819dc31adf1bfd4a/a5039a1c6_Firefly_removedotsthelogomustbethesamefromoriginal67432.png";
+const LOGO_URL = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
 const BG_URL = "https://media.base44.com/images/public/6a9f6514819dc31adf1bfd4a/4e11a0472_HD-wallpaper-nautica-pagoh-sailor-sea-seafarer-seaman-ship-tanker.jpg";
 
 const NETWORKS = ["Globe", "Smart", "TM", "TNT", "Sun", "DITO"];
