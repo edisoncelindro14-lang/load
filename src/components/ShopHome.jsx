@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, ShoppingCart, X, Check, Star, ArrowRight, Plus, Wallet } from "lucide-react";
+import { Search, ShoppingCart, X, Check, Star, ArrowRight, Plus, Wallet, Store } from "lucide-react";
 import toast from "react-hot-toast";
 import { payFromWallet, summarizeOrders } from "../lib/orders";
 import { useTable, useCurrentMember, useProductPage, useProductCount } from "../lib/useData";
 import { money, FALLBACK_PRODUCTS, SHOP_CATEGORIES,
-  getProductBadge, getFinalPrice, getCategoryAdjustments, calculateWalletBalance, isJoytelRecharge, needsMobile, deliveryFor, isEsimProduct } from "../lib/helpers";
+  getProductBadge, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, calculateWalletBalance, isJoytelRecharge, needsMobile, deliveryFor, isEsimProduct } from "../lib/helpers";
 import { useCart } from "../lib/CartContext";
 import { Button, Input } from "./ui";
 import ProductCard from "./ProductCard";
@@ -15,7 +15,7 @@ import { sortProductsByOrder } from "../lib/productSort";
 
 const PAGE_SIZE = 24;
 
-export default function ShopHome({ readOnly = false, headerSearch = "" }) {
+export default function ShopHome({ readOnly = false, headerSearch = "", resellerUsername = "" }) {
   const nav = useNavigate();
   const [search, setSearch] = useState(headerSearch);
   const [filterCategory, setFilterCategory] = useState("load");
@@ -41,6 +41,13 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
   const { data: shopSettings = [] } = useTable("system_settings");
   // Admin-set surcharge per category (load / esim / sim), added to every card's price.
   const priceAdjustments = getCategoryAdjustments(shopSettings);
+  // Reseller shop link (/Shop/:username): resolve the reseller and their price tags.
+  const { data: resellerRows = [] } = useTable("members", { enabled: !!resellerUsername });
+  const reseller = resellerUsername
+    ? resellerRows.find(m => String(m.username || "").toLowerCase() === String(resellerUsername).toLowerCase())
+    : null;
+  const resellerPrices = useMemo(() => getResellerPrices(shopSettings, reseller?.id), [shopSettings, reseller?.id]);
+  const hasResellerPrices = Object.keys(resellerPrices).length > 0;
   const { currentMember } = useCurrentMember(members);
   const memberRole0 = currentMember?.role;
   const canSeeInactive = !readOnly && (memberRole0 === "super_admin" || memberRole0 === "admin" || memberRole0 === "reseller" || currentMember?.username === "dok");
@@ -88,7 +95,12 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   function addToCart(product) {
-    cartAddToCart(product, priceAdjustments);
+    if (hasResellerPrices) {
+      // Charge the reseller's price tag on their shop link.
+      cartAddToCart({ ...product, price: getResellerPrice(product, priceAdjustments, resellerPrices), discount_percent: 0 }, null);
+    } else {
+      cartAddToCart(product, priceAdjustments);
+    }
     toast.success(`${product.name} added to cart`);
   }
 
@@ -152,10 +164,18 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
 
   const cardProps = {
     adjustments: priceAdjustments, canManage, onEdit: setEditProduct, onAddToCart: addToCart,
+    priceOverrides: hasResellerPrices ? resellerPrices : null,
+    linkQuery: reseller?.username ? `?r=${encodeURIComponent(reseller.username)}` : "",
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      {reseller && (
+        <div className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+          <Store className="w-4 h-4" />
+          <span>You're shopping with <strong>@{reseller.username}</strong> — prices on this page are set by this reseller.</span>
+        </div>
+      )}
       {/* Hero Section */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
         className="relative bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-3xl overflow-hidden mb-8">

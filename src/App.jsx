@@ -44,6 +44,12 @@ function PageRouter() {
   if (path === "MemberLogin") return <Layout currentPageName="MemberLogin"><Login /></Layout>;
   if (path === "Register") return <Layout currentPageName="Register"><Register /></Layout>;
 
+  // Reseller shop route: /Shop/:username — public, shows that reseller's prices
+  if (path.toLowerCase() === "shop") {
+    const parts = location.pathname.replace(/^\//, "").split("/");
+    if (parts.length > 1 && parts[1]) return <PublicShop resellerUsername={decodeURIComponent(parts[1])} />;
+  }
+
   // Product detail route: /Products/:id — public, no login required
   if (path.toLowerCase() === "products") {
     const parts = location.pathname.replace(/^\//, "").split("/");

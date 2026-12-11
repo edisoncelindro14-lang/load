@@ -144,6 +144,33 @@ export function getFinalPrice(product, adjustments = null) {
   return Math.round(base + (surcharge > 0 ? surcharge : 0));
 }
 
+// --- Reseller pricing -------------------------------------------------------
+// A reseller's own price tag for a product lives in one system_settings row:
+//   setting_key = "reseller_prices_<memberId>", setting_value = JSON { [productId]: price }
+// No extra table/migration is needed and the public shop already loads settings.
+export function resellerPricesKey(resellerId) {
+  return `reseller_prices_${resellerId}`;
+}
+
+export function getResellerPrices(settings = [], resellerId) {
+  if (!resellerId) return {};
+  const row = (settings || []).find(s => s.setting_key === resellerPricesKey(resellerId));
+  if (!row?.setting_value) return {};
+  try {
+    const parsed = JSON.parse(row.setting_value);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// Price shown in a reseller's own shop link: their price when they set one,
+// otherwise the normal shop price.
+export function getResellerPrice(product, adjustments, overrides) {
+  const own = Number(overrides?.[product?.id]);
+  return Number.isFinite(own) && own > 0 ? Math.round(own) : getFinalPrice(product, adjustments);
+}
+
 export function getDiscountPercent(product) {
   if (product.discount_percent) return Number(product.discount_percent);
   if (product.load_amount && product.price > product.load_amount) {

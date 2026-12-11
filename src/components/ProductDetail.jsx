@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, ChevronLeft, Zap, Smartphone, Store, Check, Pencil, Star, Radio } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTable, useCurrentMember, useProduct, useProductPage } from "../lib/useData";
 import { payFromWallet, summarizeOrders } from "../lib/orders";
 import { money, NETWORK_COLORS, FALLBACK_PRODUCTS,
-  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getCategoryAdjustments, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
+  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
   productCategory, joytelBadgeLabel, joytelTypeName, networkLabel, brandText } from "../lib/helpers";
 import { Button, Input } from "./ui";
 import { useCart } from "../lib/CartContext";
@@ -33,13 +33,24 @@ export default function ProductDetail({ productId }) {
   const { data: shopSettings = [] } = useTable("system_settings");
   // Admin-set surcharge per category (load / esim / sim), added to the displayed price.
   const priceAdjustments = getCategoryAdjustments(shopSettings);
+  // Reseller shop link carries ?r=<username>: show and charge that reseller's price tag.
+  const [searchParams] = useSearchParams();
+  const resellerUsername = searchParams.get("r") || "";
+  const reseller = resellerUsername
+    ? members.find(m => String(m.username || "").toLowerCase() === resellerUsername.toLowerCase())
+    : null;
+  const resellerPrices = getResellerPrices(shopSettings, reseller?.id);
   const { product: fetchedProduct, isLoading: productsLoading, updateLocalRecord } = useProduct(id);
   const { data: sameCategory = [] } = useProductPage({ category: fetchedProduct?.category || "all", pageSize: 6, activeOnly: true });
   const { currentMember } = useCurrentMember(members);
   const { addToCart: cartAddToCart } = useCart();
 
   function addRelatedToCart(item) {
-    cartAddToCart(item, priceAdjustments);
+    if (Object.keys(resellerPrices).length > 0) {
+      cartAddToCart({ ...item, price: getResellerPrice(item, priceAdjustments, resellerPrices), discount_percent: 0 }, null);
+    } else {
+      cartAddToCart(item, priceAdjustments);
+    }
     toast.success(`${item.name} added to cart`);
   }
 
@@ -73,7 +84,7 @@ export default function ProductDetail({ productId }) {
     );
   }
 
-  const finalPrice = getFinalPrice(product, priceAdjustments);
+  const finalPrice = getResellerPrice(product, priceAdjustments, resellerPrices);
   const total = finalPrice * qty;
   const hasLoad = productCategory(product) === "load";
   const hasSim = productCategory(product) === "sim";
@@ -132,7 +143,7 @@ export default function ProductDetail({ productId }) {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center justify-between mb-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium">
+        <Link to={reseller?.username ? `/Shop/${encodeURIComponent(reseller.username)}` : "/"} className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium">
           <ChevronLeft className="w-4 h-4" /> Back to Shop
         </Link>
         {canManage && (
@@ -305,7 +316,9 @@ export default function ProductDetail({ productId }) {
           <h2 className="text-xl font-bold text-gray-900 mb-4">Related Products</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {relatedProducts.map((p, i) => (
-              <ProductCard key={p.id} product={p} index={i} adjustments={priceAdjustments} onAddToCart={addRelatedToCart} />
+              <ProductCard key={p.id} product={p} index={i} adjustments={priceAdjustments} onAddToCart={addRelatedToCart}
+                priceOverrides={Object.keys(resellerPrices).length > 0 ? resellerPrices : null}
+                linkQuery={reseller?.username ? `?r=${encodeURIComponent(reseller.username)}` : ""} />
             ))}
           </div>
         </section>

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ShoppingCart, Zap, Smartphone, Signal, Star, Pencil, GripVertical, Radio, Sparkles } from "lucide-react";
 import {
   money, NETWORK_COLORS, SHOP_CATEGORIES,
-  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice,
+  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getResellerPrice,
   productCategory, joytelBadgeLabel, joytelTypeName, brandText,
 } from "../lib/helpers";
 
@@ -38,6 +38,8 @@ const CATEGORY_ICONS = { load: Zap, sim: Smartphone, esim: Signal };
 export default function ProductCard({
   product,
   adjustments,
+  priceOverrides = null,
+  linkQuery = "",
   index = 0,
   canManage = false,
   showJoytelBadge = false,
@@ -58,7 +60,7 @@ export default function ProductCard({
   const isAvailable = product.is_active !== false;
   const isBestSeller = getProductBadge(product) === "best_seller";
   const discount = getDiscountPercent(product);
-  const finalPrice = getFinalPrice(product, adjustments);
+  const finalPrice = getResellerPrice(product, adjustments, priceOverrides);
   const category = SHOP_CATEGORIES.find(c => c.id === productCategory(product));
   const CategoryIcon = category ? CATEGORY_ICONS[category.id] : null;
   const MediaIcon = productCategory(product) === "sim" ? Smartphone : Zap;
@@ -73,7 +75,7 @@ export default function ProductCard({
       onDragOver={canReorder ? (e) => onDragOver(e, product.id) : undefined}
       onDrop={canReorder ? (e) => onDrop(e, product.id) : undefined}
       onDragEnd={canReorder ? onDragEnd : undefined}
-      onClick={() => nav(`/Products/${product.id}`)}
+      onClick={() => nav(`/Products/${product.id}${linkQuery}`)}
       className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg
         ${dragOverId === product.id ? "border-amber-500 ring-2 ring-amber-300" : "border-gray-200 hover:border-gray-300"}
         ${draggedId === product.id ? "opacity-40" : ""}

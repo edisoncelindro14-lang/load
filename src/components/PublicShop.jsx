@@ -8,7 +8,7 @@ import { useCart } from "../lib/CartContext";
 
 const LOGO_URL = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
 
-export default function PublicShop({ children }) {
+export default function PublicShop({ children, resellerUsername = "" }) {
   const [search, setSearch] = useState("");
   const isLoggedIn = !!getSessionMemberId();
   const nav = useNavigate();
@@ -70,7 +70,7 @@ export default function PublicShop({ children }) {
       </header>
 
       {/* Shop content or product detail */}
-      {children || <ShopHome readOnly headerSearch={search} />}
+      {children || <ShopHome readOnly headerSearch={search} resellerUsername={resellerUsername} />}
     </div>
   );
 }

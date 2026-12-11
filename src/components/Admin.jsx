@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, Users, ShoppingBag, Wallet, Smartphone, Settings, Check, X,
-  Search, Download, Copy, Trash2, RotateCcw, UserCog, Crown, Camera, Maximize2, Briefcase, ShoppingCart, Tag,
+  Search, Download, Copy, Trash2, RotateCcw, UserCog, Crown, Camera, Maximize2, Briefcase, ShoppingCart, Tag, Store,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTable, useProductCount, updateRecord, createRecord, deleteRecord } from "../lib/useData";
@@ -12,11 +12,12 @@ import { money, formatDate, TRANSACTION_TYPES, FALLBACK_PRODUCTS, formatOrderNum
   PRICE_ADJUSTMENT_CATEGORIES, priceAdjustmentKey, getCategoryAdjustments } from "../lib/helpers";
 import { Button, Input, Label, Badge } from "./ui";
 import AdminProfilesTab from "./AdminProfilesTab";
+import ResellerShopTab from "./ResellerShopTab";
 
 export default function Admin({ panelRole } = {}) {
   const [searchParams] = useSearchParams();
   const nav = useNavigate();
-  const initialTab = searchParams.get("tab") || (panelRole === "reseller" ? "members" : "orders");
+  const initialTab = searchParams.get("tab") || (panelRole === "reseller" ? "myshop" : "orders");
   const [tab, setTab] = useState(initialTab);
   const [search, setSearch] = useState("");
   const [orderSearch, setOrderSearch] = useState("");
@@ -81,6 +82,7 @@ export default function Admin({ panelRole } = {}) {
   const showPricing = isSuperAdmin || isAdminRole;
 
   const tabs = [
+    ...(isReseller ? [{ id: "myshop", label: "My Shop", icon: Store }] : []),
     ...(showOrders ? [{ id: "orders", label: `Orders${purchaseOrders.filter(o => o.status === "pending").length > 0 ? ` (${purchaseOrders.filter(o => o.status === "pending").length})` : ""}`, icon: ShoppingBag }] : []),
     ...(showTopups ? [{ id: "topups", label: `Top-ups${pendingTopups.length > 0 ? ` (${pendingTopups.length})` : ""}`, icon: Wallet }] : []),
     ...(showMembers ? [{ id: "members", label: `Members (${activeMembers.length})`, icon: Users }] : []),
@@ -375,6 +377,8 @@ export default function Admin({ panelRole } = {}) {
       </div>
 
       {/* Orders Tab */}
+      {tab === "myshop" && <ResellerShopTab />}
+
       {tab === "orders" && (
         <div className="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden">
           {/* Search bar */}
