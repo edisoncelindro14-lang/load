@@ -1,10 +1,10 @@
-# JoyTel Proxy — Independent Deployment Guide
+# Omnix Proxy — Independent Deployment Guide
 
-This proxy server forwards JoyTel API calls from your Vercel site to JoyTel's servers. JoyTel requires IP whitelisting, so the proxy must run on a server with a **fixed outbound IP**.
+This proxy server forwards Omnix API calls from your Vercel site to Omnix's servers. Omnix requires IP whitelisting, so the proxy must run on a server with a **fixed outbound IP**.
 
 ## Why You Need This
 
-Your Vercel site calls JoyTel's API through a proxy (not directly) because JoyTel whitelists specific IPs. Currently the proxy runs on the Base44 sandbox — if Base44 is deleted, the proxy stops and JoyTel API calls break.
+Your Vercel site calls Omnix's API through a proxy (not directly) because Omnix whitelists specific IPs. Currently the proxy runs on the Base44 sandbox — if Base44 is deleted, the proxy stops and Omnix API calls break.
 
 Deploying your own proxy makes your site fully independent of Base44.
 
@@ -16,20 +16,20 @@ Render's Starter plan ($7/month) provides a fixed outbound IP.
 2. Click **New → Web Service**
 3. Connect your GitHub repo (`kabaroload`)
 4. Settings:
-   - **Name**: `joytel-proxy`
+   - **Name**: `omnix-proxy`
    - **Runtime**: Docker
    - **Dockerfile Path**: `./Dockerfile.proxy`
    - **Plan**: Starter ($7/month — required for fixed IP)
 5. Add environment variable:
    - `PROXY_TOKEN` = `kabaroload-proxy-2024` (or set your own)
 6. Click **Create Web Service**
-7. Wait for deployment to complete — note the URL (e.g., `https://joytel-proxy-xxxx.onrender.com`)
+7. Wait for deployment to complete — note the URL (e.g., `https://omnix-proxy-xxxx.onrender.com`)
 
-## Get Your Proxy IP Whitelisted by JoyTel
+## Get Your Proxy IP Whitelisted by Omnix
 
 1. After deploying, find your proxy's outbound IP:
    - Open Render dashboard → your service → Settings → Outbound IP
-2. Contact JoyTel support and ask them to whitelist this IP for:
+2. Contact Omnix support and ask them to whitelist this IP for:
    - Warehouse API: `api.joytelshop.com`
    - RSP+ API: `esim.joytelecom.com`
 
@@ -38,7 +38,7 @@ Render's Starter plan ($7/month) provides a fixed outbound IP.
 1. Go to [Vercel dashboard](https://vercel.com/dashboard) → your project (`kabaroload`)
 2. Settings → Environment Variables
 3. Add or update:
-   - `JOYTEL_PROXY_URL` = `https://joytel-proxy-xxxx.onrender.com` (your Render URL, no trailing slash)
+   - `JOYTEL_PROXY_URL` = `https://omnix-proxy-xxxx.onrender.com` (your Render URL, no trailing slash)
    - `JOYTEL_PROXY_TOKEN` = `kabaroload-proxy-2024` (must match what you set on Render)
 4. Redeploy your Vercel site (Deployments → Redeploy)
 
@@ -46,11 +46,11 @@ Render's Starter plan ($7/month) provides a fixed outbound IP.
 
 ```bash
 # Health check
-curl https://joytel-proxy-xxxx.onrender.com/health
-# Should return: {"status":"ok","service":"joytel-proxy"}
+curl https://omnix-proxy-xxxx.onrender.com/health
+# Should return: {"status":"ok","service":"omnix-proxy"}
 
-# Test Warehouse API (should reach JoyTel)
-curl -X POST https://joytel-proxy-xxxx.onrender.com/warehouse/customerOrderQuery \
+# Test Warehouse API (should reach Omnix)
+curl -X POST https://omnix-proxy-xxxx.onrender.com/warehouse/customerOrderQuery \
   -H "Content-Type: application/json" \
   -H "X-Proxy-Token: kabaroload-proxy-2024" \
   -d '{"orderCode":"test"}'
@@ -62,12 +62,12 @@ If you prefer a VPS (DigitalOcean, Linode, etc.):
 
 ```bash
 # On the VPS:
-docker run -d --name joytel-proxy \
+docker run -d --name omnix-proxy \
   -p 8000:8000 \
   -e PROXY_TOKEN=kabaroload-proxy-2024 \
   -e PROXY_PORT=8000 \
   --restart unless-stopped \
-  your-registry/joytel-proxy:latest
+  your-registry/omnix-proxy:latest
 ```
 
 Then set up a reverse proxy (nginx/caddy) with SSL, and point `JOYTEL_PROXY_URL` to it.

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: joytel-proxy
+    name: omnix-proxy
     runtime: docker
     dockerfilePath: ./Dockerfile.proxy
     plan: starter
