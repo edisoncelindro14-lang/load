@@ -1,0 +1,25 @@
+{
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/notify/coupon/redeem", "destination": "/api/joytel/notify?type=coupon-redeem" },
+    { "source": "/notify/esim/esim-progress", "destination": "/api/joytel/notify" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
