@@ -14,6 +14,8 @@ export default function Dashboard() {
   const { data: allSettings = [] } = useTable("system_settings");
   const resellerPanelHidden = allSettings.find(s => s.setting_key === "topups_joytel_orders_hidden")?.setting_value === "true";
   const { currentMember } = useCurrentMember(members);
+  // The reseller this member registered under — locked in for good.
+  const myReseller = currentMember?.referrer_id ? members.find(m => m.id === currentMember.referrer_id) : null;
 
   const allProducts = products.length > 0 ? products : (!productsLoading ? FALLBACK_PRODUCTS : []);
 
@@ -61,6 +63,16 @@ export default function Dashboard() {
         </h1>
         <p className="text-gray-500 mt-2">Buy load, SIM cards, and manage your wallet — all in one place.</p>
       </motion.div>
+
+      {myReseller && (
+        <div className="mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+          <Store className="w-4 h-4" />
+          <span>
+            You're locked in with reseller <strong>@{myReseller.username}</strong> —{" "}
+            <Link to={`/Shop/${encodeURIComponent(myReseller.username)}`} className="font-semibold underline">visit their shop</Link>.
+          </span>
+        </div>
+      )}
 
       {/* Role panel tabs */}
       {accessiblePanels.length > 0 && (

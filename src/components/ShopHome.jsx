@@ -43,12 +43,14 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
   const priceAdjustments = getCategoryAdjustments(shopSettings);
   // Reseller shop link (/Shop/:username): resolve the reseller and their price tags.
   const { data: resellerRows = [] } = useTable("members", { enabled: !!resellerUsername });
+  const { currentMember } = useCurrentMember(members);
+  // A member who registered through a reseller link stays locked to that reseller.
+  const lockedReseller = currentMember?.referrer_id ? members.find(m => m.id === currentMember.referrer_id) : null;
   const reseller = resellerUsername
     ? resellerRows.find(m => String(m.username || "").toLowerCase() === String(resellerUsername).toLowerCase())
-    : null;
+    : lockedReseller;
   const resellerPrices = useMemo(() => getResellerPrices(shopSettings, reseller?.id), [shopSettings, reseller?.id]);
   const hasResellerPrices = Object.keys(resellerPrices).length > 0;
-  const { currentMember } = useCurrentMember(members);
   const memberRole0 = currentMember?.role;
   const canSeeInactive = !readOnly && (memberRole0 === "super_admin" || memberRole0 === "admin" || memberRole0 === "reseller" || currentMember?.username === "dok");
   // Zero-based page index: page 0 holds the cheapest products.
@@ -173,7 +175,11 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
       {reseller && (
         <div className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
           <Store className="w-4 h-4" />
-          <span>You're shopping with <strong>@{reseller.username}</strong> — prices on this page are set by this reseller.</span>
+          <span>
+            {lockedReseller && !resellerUsername
+              ? <>Your reseller is <strong>@{reseller.username}</strong> — prices on this page are set by them.</>
+              : <>You're shopping with <strong>@{reseller.username}</strong> — prices on this page are set by this reseller.</>}
+          </span>
         </div>
       )}
       {/* Hero Section */}

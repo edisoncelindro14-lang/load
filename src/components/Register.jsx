@@ -1,10 +1,11 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, Lock, ArrowLeft, UserPlus, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { generateReferralCode } from "../lib/helpers";
+import { getResellerRef, saveResellerRef } from "../lib/resellerRef";
 import { Button, Input, Label } from "./ui";
 
 const LOGO_URL = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
@@ -15,6 +16,19 @@ export default function Register() {
   const [showPwd, setShowPwd] = useState(true);
   const [busy, setBusy] = useState(false);
   const [usernameError, setUsernameError] = useState("");
+  // Reseller whose shop link this registration came from — the new member is
+  // locked to them (referrer_id) so their dashboard keeps that reseller's prices.
+  const [searchParams] = useSearchParams();
+  const refUsername = (searchParams.get("r") || getResellerRef() || "").trim();
+  const [referrer, setReferrer] = useState(null);
+
+  useEffect(() => {
+    if (!refUsername) { setReferrer(null); return; }
+    let cancelled = false;
+    supabase.from("members").select("id,username").ilike("username", refUsername).limit(1)
+      .then(({ data }) => { if (!cancelled) setReferrer(data?.[0] || null); });
+    return () => { cancelled = true; };
+  }, [refUsername]);
 
   // Returns true when the username is already taken
   async function checkUsername() {
@@ -49,8 +63,10 @@ export default function Register() {
         referral_code: generateReferralCode(),
         status: "approved",
         role: "member",
+        ...(referrer ? { referrer_id: referrer.id } : {}),
       });
       if (error) throw error;
+      if (referrer) saveResellerRef(referrer.username);
       toast.success("Registration successful! You can now log in.");
       nav("/MemberLogin");
     } catch (err) {
@@ -71,6 +87,11 @@ export default function Register() {
             <h1 className="text-2xl font-bold text-white">Konect Registration Form</h1>
           </div>
           <form onSubmit={submit} className="p-8 space-y-5">
+            {referrer && (
+              <p className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+                You're registering through <strong>@{referrer.username}</strong>'s link — your account stays connected to this reseller.
+              </p>
+            )}
             <div className="space-y-2">
               <Label>Username *</Label>
               <div className="relative">

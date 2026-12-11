@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, ShoppingCart, User } from "lucide-react";
 import ShopHome from "./ShopHome";
 import Products from "./Products";
 import { getSessionMemberId } from "../lib/auth";
+import { saveResellerRef } from "../lib/resellerRef";
 import { useCart } from "../lib/CartContext";
 
 const LOGO_URL = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
@@ -13,6 +14,9 @@ export default function PublicShop({ children, resellerUsername = "" }) {
   const isLoggedIn = !!getSessionMemberId();
   const nav = useNavigate();
   const { cart, setCartOpen } = useCart();
+  // Keep the reseller whose link the visitor came through, so registering from
+  // here locks the new member to that reseller.
+  useEffect(() => { if (resellerUsername && !isLoggedIn) saveResellerRef(resellerUsername); }, [resellerUsername, isLoggedIn]);
 
   function openCart() {
     if (children) nav("/");
@@ -57,10 +61,10 @@ export default function PublicShop({ children, resellerUsername = "" }) {
               </Link>
             ) : (
               <>
-                <Link to="/Register" className="hidden sm:inline px-4 py-2 rounded-xl border border-gray-200 hover:border-indigo-300 text-gray-700 font-semibold text-sm transition-colors">
+                <Link to={resellerUsername ? `/Register?r=${encodeURIComponent(resellerUsername)}` : "/Register"} className="hidden sm:inline px-4 py-2 rounded-xl border border-gray-200 hover:border-indigo-300 text-gray-700 font-semibold text-sm transition-colors">
                   Register
                 </Link>
-                <Link to="/MemberLogin" className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors">
+                <Link to={resellerUsername ? `/MemberLogin?r=${encodeURIComponent(resellerUsername)}` : "/MemberLogin"} className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors">
                   Login
                 </Link>
               </>

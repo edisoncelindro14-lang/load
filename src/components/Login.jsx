@@ -5,6 +5,7 @@ import { User, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { saveMemberSession } from "../lib/auth";
+import { saveResellerRef, clearResellerRef } from "../lib/resellerRef";
 import { Button, Input, Label } from "./ui";
 
 const LOGO_URL = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
@@ -36,6 +37,13 @@ export default function Login() {
         return;
       }
       saveMemberSession(member.id, member.username);
+      // Keep the member locked to the reseller they registered under.
+      if (member.referrer_id) {
+        const { data: ref } = await supabase.from("members").select("username").eq("id", member.referrer_id).limit(1);
+        if (ref?.[0]?.username) saveResellerRef(ref[0].username);
+      } else {
+        clearResellerRef();
+      }
       toast.success(`Welcome back, ${member.full_name}!`);
       nav("/Dashboard");
     } catch (err) {

@@ -36,13 +36,15 @@ export default function ProductDetail({ productId }) {
   // Reseller shop link carries ?r=<username>: show and charge that reseller's price tag.
   const [searchParams] = useSearchParams();
   const resellerUsername = searchParams.get("r") || "";
-  const reseller = resellerUsername
-    ? members.find(m => String(m.username || "").toLowerCase() === resellerUsername.toLowerCase())
-    : null;
-  const resellerPrices = getResellerPrices(shopSettings, reseller?.id);
   const { product: fetchedProduct, isLoading: productsLoading, updateLocalRecord } = useProduct(id);
   const { data: sameCategory = [] } = useProductPage({ category: fetchedProduct?.category || "all", pageSize: 6, activeOnly: true });
   const { currentMember } = useCurrentMember(members);
+  // Reseller from the link, or the reseller this member registered under (locked in).
+  const lockedReseller = currentMember?.referrer_id ? members.find(m => m.id === currentMember.referrer_id) : null;
+  const reseller = resellerUsername
+    ? members.find(m => String(m.username || "").toLowerCase() === resellerUsername.toLowerCase())
+    : lockedReseller;
+  const resellerPrices = getResellerPrices(shopSettings, reseller?.id);
   const { addToCart: cartAddToCart } = useCart();
 
   function addRelatedToCart(item) {
