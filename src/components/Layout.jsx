@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { LayoutDashboard, Smartphone, Wallet, ShoppingBag, User, Shield, LogOut, Menu, X, ChevronRight, Crown, Store, Radio, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Smartphone, Wallet, ShoppingBag, User, Shield, LogOut, Menu, X, ChevronRight, Crown, Store } from "lucide-react";
 import { useTable, useCurrentMember } from "../lib/useData";
 import { clearMemberSession, getSessionMemberId } from "../lib/auth";
 import { GCashButton } from "./GCashButton";
@@ -16,12 +16,6 @@ const NAV_ITEMS = [
   { name: "My Profile", icon: User, path: "Profile" },
 ];
 
-const JOYTEL_ITEMS = [
-  { name: "JoyTel Dashboard", icon: Radio, path: "JoytelDashboard" },
-  { name: "JoyTel Orders", icon: Radio, path: "JoytelOrders" },
-  { name: "JoyTel Test", icon: Radio, path: "JoytelTest" },
-  { name: "JoyTel Login", icon: ExternalLink, path: "JoytelDealerLogin" },
-];
 const SUPER_ADMIN_ITEMS = [{ name: "Super Admin Panel", icon: Crown, path: "SuperAdminPanel" }];
 const ADMIN_ITEMS = [{ name: "Admin Panel", icon: Shield, path: "AdminPanel" }];
 const RESELLER_ITEMS = [{ name: "Reseller Panel", icon: Store, path: "ResellerPanel" }];
@@ -40,7 +34,6 @@ export default function Layout({ children, currentPageName }) {
   const memberId = getSessionMemberId();
   const member = memberId ? members.find(m => m.id === memberId) : null;
   const gcashButtonVisible = allSettings.find(s => s.setting_key === "gcash_button_visible")?.setting_value !== "false";
-  const joytelPagesHidden = allSettings.find(s => s.setting_key === "joytel_pages_hidden")?.setting_value === "true";
   const joytelOrdersHidden = allSettings.find(s => s.setting_key === "topups_joytel_orders_hidden")?.setting_value === "true";
 
   const memberRole = member?.role;
@@ -51,9 +44,6 @@ export default function Layout({ children, currentPageName }) {
   if (isDokAccount || memberRole === "super_admin" || memberRole === "admin") items = [...items, ...ADMIN_ITEMS];
   const resellerItems = joytelOrdersHidden ? [] : RESELLER_ITEMS;
   if (isDokAccount || memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller") items = [...items, ...resellerItems];
-  const HIDDEN_JOYTEL_PATHS = ["JoytelDashboard", "JoytelTest", "JoytelDealerLogin", ...(joytelOrdersHidden ? ["JoytelOrders"] : [])];
-  const joytelItems = JOYTEL_ITEMS.filter(i => !(joytelPagesHidden && HIDDEN_JOYTEL_PATHS.includes(i.path)));
-  if (isDokAccount || memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller") items = [...items, ...joytelItems];
 
   function handleLogout() {
     clearMemberSession();
