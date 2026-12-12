@@ -53,7 +53,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f2e9cc] via-[#f7f1de] to-[#e9dfbe] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-[#e3ecf9] via-[#f2f7fd] to-[#d8e5f5] flex items-center justify-center p-6">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
           <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-8 text-center">
