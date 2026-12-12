@@ -95,11 +95,11 @@ export default function ProductCard({
 
       <div className="flex flex-1 items-stretch gap-3 p-3 sm:p-3.5">
         {/* Thumbnail */}
-        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 sm:h-20 sm:w-20">
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 sm:h-24 sm:w-24">
           <img
             src={product.image_url || DEFAULT_PRODUCT_IMAGE}
             alt={product.name}
-            className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${product.image_url ? "object-cover" : "object-contain p-1.5"}`}
+            className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${product.image_url ? "object-cover" : "object-contain p-2"}`}
           />
 
           {canManage && (
