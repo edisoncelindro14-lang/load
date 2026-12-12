@@ -56,6 +56,9 @@ export const NETWORK_COLORS = {
   DITO: "from-red-500 to-rose-600",
 };
 
+// Konect logo shown wherever a product has no image of its own (including newly added products).
+export const DEFAULT_PRODUCT_IMAGE = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
+
 export const TRANSACTION_TYPES = {
   topup: { label: "Wallet Top-up", color: "bg-emerald-100 text-emerald-700" },
   purchase: { label: "Purchase", color: "bg-blue-100 text-blue-700" },

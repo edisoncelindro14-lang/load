@@ -3,13 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShoppingCart, Zap, Smartphone, Signal, Star, Pencil, GripVertical, Radio, Sparkles } from "lucide-react";
 import {
-  money, SHOP_CATEGORIES,
+  money, SHOP_CATEGORIES, DEFAULT_PRODUCT_IMAGE,
   getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getResellerPrice,
   productCategory, joytelBadgeLabel, joytelTypeName, brandText,
 } from "../lib/helpers";
-
-// Every card without its own image (including newly added products) shows the Konect logo.
-const DEFAULT_PRODUCT_IMAGE = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
 
 // Cards show the country/product only, without the "JOY SIM Recharge" prefix.
 function cardName(name) {
