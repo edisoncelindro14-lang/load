@@ -220,7 +220,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
             </div>
             <Link to="/Wallet"><Button size="sm" variant="outline" className="ml-2 border-emerald-300 text-emerald-700">Top Up</Button></Link>
           </div>
-          <button onClick={() => setCheckoutOpen(true)} className="relative flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl shadow-lg transition-all">
+          <button onClick={() => setCheckoutOpen(true)} className="relative hidden sm:flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl shadow-lg transition-all">
             <ShoppingCart className="w-5 h-5" /> Cart
             {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold">{cart.length}</span>}
           </button>
@@ -280,10 +280,19 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
 
         {/* Category tabs + search */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          <div className="flex gap-2 flex-wrap">
-            {SHOP_CATEGORIES.map(cat => (
-              <button key={cat.id} onClick={() => setFilterCategory(cat.id)} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${filterCategory === cat.id ? "bg-indigo-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>{cat.label}</button>
-            ))}
+          <div className="flex items-center gap-2">
+            <div className="flex gap-2 flex-wrap flex-1">
+              {SHOP_CATEGORIES.map(cat => (
+                <button key={cat.id} onClick={() => setFilterCategory(cat.id)} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${filterCategory === cat.id ? "bg-indigo-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>{cat.label}</button>
+              ))}
+            </div>
+            {/* Cart button moved here on mobile */}
+            {currentMember && (
+              <button onClick={() => setCheckoutOpen(true)} aria-label="Cart" className="relative flex sm:hidden shrink-0 items-center justify-center h-10 w-10 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all">
+                <ShoppingCart className="w-5 h-5" />
+                {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">{cart.length}</span>}
+              </button>
+            )}
           </div>
           <div className="relative flex-1 sm:max-w-xs sm:ml-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
