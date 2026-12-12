@@ -288,8 +288,8 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
             </div>
             {/* Cart button moved here on mobile */}
             {currentMember && (
-              <button onClick={() => setCheckoutOpen(true)} aria-label="Cart" className="relative flex sm:hidden shrink-0 items-center justify-center h-10 w-10 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all">
-                <ShoppingCart className="w-5 h-5" />
+              <button onClick={() => setCheckoutOpen(true)} aria-label="Cart" className="relative flex sm:hidden shrink-0 items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-md transition-all">
+                <ShoppingCart className="w-4 h-4" /> Cart
                 {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">{cart.length}</span>}
               </button>
             )}
