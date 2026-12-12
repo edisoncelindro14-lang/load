@@ -79,11 +79,18 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
   const canManage = !readOnly && (memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller" || currentMember?.username === "dok");
 
   const productCountAll = useProductCount();
-  const noFilters = !search;
-  const showFallback = !topLoading && !productsLoading && total === 0 && noFilters;
+  // No catalogue rows are readable (empty/unavailable database): show the built-in
+  // demo products, and search/category must filter those too — otherwise typing
+  // anything into the search box would hide every card.
+  const showFallback = !topLoading && !productsLoading && topProducts.length === 0;
   const orderedProducts = showFallback ? sortProductsByOrder(FALLBACK_PRODUCTS) : topProducts;
-  const filtered = showFallback && filterCategory !== "sim"
-    ? orderedProducts.filter(p => p.category === filterCategory).sort((a, b) => getFinalPrice(a, priceAdjustments) - getFinalPrice(b, priceAdjustments))
+  const searchTerm = search.trim().toLowerCase();
+  const matchesSearch = p => !searchTerm || [p.name, p.description, p.network, p.category]
+    .some(v => String(v || "").toLowerCase().includes(searchTerm));
+  const filtered = showFallback
+    ? orderedProducts
+        .filter(p => p.category === filterCategory && filterCategory !== "sim" && matchesSearch(p))
+        .sort((a, b) => getFinalPrice(a, priceAdjustments) - getFinalPrice(b, priceAdjustments))
     : products;
 
   const walletBalance = currentMember ? calculateWalletBalance(transactions, currentMember.id) : 0;
