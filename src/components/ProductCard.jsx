@@ -3,10 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShoppingCart, Zap, Smartphone, Signal, Star, Pencil, GripVertical, Radio, Sparkles } from "lucide-react";
 import {
-  money, NETWORK_COLORS, SHOP_CATEGORIES,
+  money, SHOP_CATEGORIES,
   getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getResellerPrice,
   productCategory, joytelBadgeLabel, joytelTypeName, brandText,
 } from "../lib/helpers";
+
+// Every card without its own image (including newly added products) shows the Konect logo.
+const DEFAULT_PRODUCT_IMAGE = "https://media.base44.com/images/public/6b1c2989db357b74cd66f946/ed4843d23e098e5a0294a7f4df8f6292_Firefly.png";
 
 // Cards show the country/product only, without the "JOY SIM Recharge" prefix.
 function cardName(name) {
@@ -63,7 +66,6 @@ export default function ProductCard({
   const finalPrice = getResellerPrice(product, adjustments, priceOverrides);
   const category = SHOP_CATEGORIES.find(c => c.id === productCategory(product));
   const CategoryIcon = category ? CATEGORY_ICONS[category.id] : null;
-  const MediaIcon = productCategory(product) === "sim" ? Smartphone : Zap;
 
   return (
     <motion.div
@@ -96,17 +98,12 @@ export default function ProductCard({
 
       <div className="flex flex-1 items-stretch gap-3 p-3 sm:p-3.5">
         {/* Thumbnail */}
-        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl sm:h-20 sm:w-20">
-          {product.image_url ? (
-            <img src={product.image_url} alt={product.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-          ) : (
-            <div className={`relative h-full w-full bg-gradient-to-br ${NETWORK_COLORS[product.network] || "from-gray-400 to-gray-600"}`}>
-              <div className="absolute -right-3 -top-4 h-12 w-12 rounded-full bg-white/20 blur-lg" />
-              <div className="relative flex h-full items-center justify-center">
-                <MediaIcon className="w-6 h-6 text-white" />
-              </div>
-            </div>
-          )}
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 sm:h-20 sm:w-20">
+          <img
+            src={product.image_url || DEFAULT_PRODUCT_IMAGE}
+            alt={product.name}
+            className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${product.image_url ? "object-cover" : "object-contain p-1.5"}`}
+          />
 
           {canManage && (
             <div className="absolute right-0.5 top-0.5 z-20 flex gap-0.5 opacity-0 transition group-hover:opacity-100">
