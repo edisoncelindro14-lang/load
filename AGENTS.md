@@ -13,6 +13,9 @@ The app crashes on load without valid Supabase credentials because `src/lib/supa
 
 Placeholder values in `.env.base44-defaults` let the landing page render before real credentials arrive; real values from `/run/base44/app.env` override them. Vite picks up `VITE_*`-prefixed process env vars into `import.meta.env`.
 
+## Login persistence (device-local)
+`src/lib/loginCredentials.js` owns saved member logins: localStorage key `konect_saved_logins_v1`, most-recently-used first, deduped by username, capped at 10. `Login.jsx` prefills the last-used username and password, lists saved accounts so one tap fills both fields, keeps the password visible by default, and calls `saveLogin()` only after a successful sign-in. Logout clears the session and always lands on `/MemberLogin`. Keep this behaviour inside that module so edits and merges on other branches don't diverge the login flow.
+
 ## Supabase backend setup (user does this in their own Supabase project)
 1. Run `supabase/migrations/001_initial_schema.sql` then `002_redeem_function.sql`.
 2. Run `supabase/migrations/005_roles_and_product_images.sql` through `008_staff_role.sql` (adds the `staff` role to the DB constraint — required for the staff promotion system).

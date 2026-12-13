@@ -21,10 +21,13 @@ export function Button({ children, variant = "default", size = "default", classN
   );
 }
 
-export function Input({ className = "", ...props }) {
+export function Input({ className = "", focus = "amber", ...props }) {
+  const focusRing = focus === "blue"
+    ? "focus:border-blue-500 focus:ring-blue-500/20"
+    : "focus:border-amber-500 focus:ring-amber-500/20";
   return (
     <input
-      className={`w-full h-12 rounded-xl border border-gray-200 px-4 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all ${className}`}
+      className={`w-full h-12 rounded-xl border border-gray-200 px-4 outline-none ${focusRing} focus:ring-2 transition-all ${className}`}
       {...props}
     />
   );

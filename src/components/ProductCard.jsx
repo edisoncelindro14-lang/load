@@ -110,12 +110,6 @@ export default function ProductCard({
             alt={product.name}
             className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${product.image_url ? "object-cover" : "object-contain p-2"}`}
           />
-          {inCart && (
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-emerald-600/95 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
-              <Check className="h-2.5 w-2.5" /> Added to Cart
-            </div>
-          )}
-
           {canManage && (
             <div className="absolute right-0.5 top-0.5 z-20 flex gap-0.5 opacity-0 transition group-hover:opacity-100">
               {canReorder && (
@@ -144,6 +138,12 @@ export default function ProductCard({
               </span>
             )}
           </div>
+
+          {inCart && (
+            <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200">
+              <Check className="h-3 w-3" /> Added to Cart
+            </span>
+          )}
 
           {showDescription && (
             <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">{product.description || product.network}</p>
