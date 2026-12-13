@@ -74,7 +74,7 @@ export default function Login() {
     <div className="min-h-screen bg-gradient-to-br from-[#e3ecf9] via-[#f2f7fd] to-[#d8e5f5] flex items-center justify-center p-6">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-8 text-center">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-center">
             <img src={LOGO_URL} alt="Konect" className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover shadow-lg" />
             <h1 className="text-2xl font-bold text-white">Konect Member Log In</h1>
           </div>
@@ -89,6 +89,7 @@ export default function Login() {
                   onChange={e => setForm({ ...form, username: e.target.value })}
                   placeholder="Enter your username"
                   className="pl-12"
+                  focus="blue"
                   required
                 />
               </div>
@@ -103,6 +104,7 @@ export default function Login() {
                   onChange={e => setForm({ ...form, password: e.target.value })}
                   placeholder="Enter your password"
                   className="pl-12 pr-12"
+                  focus="blue"
                   required
                 />
                 <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -121,7 +123,7 @@ export default function Login() {
                         key={entry.username}
                         type="button"
                         onClick={() => fillSavedLogin(entry)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${active ? "border-amber-400 bg-amber-50 text-amber-700" : "border-gray-200 text-gray-600 hover:border-amber-300 hover:bg-amber-50/60"}`}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${active ? "border-blue-400 bg-blue-50 text-blue-700" : "border-gray-200 text-gray-600 hover:border-blue-300 hover:bg-blue-50/60"}`}
                       >
                         <User className="w-4 h-4" /> {entry.username}
                       </button>
@@ -131,10 +133,10 @@ export default function Login() {
                 <p className="text-xs text-gray-500">Tap an account to fill in both fields.</p>
               </div>
             )}
-            <Button type="submit" disabled={busy} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white h-12 rounded-xl font-bold">
+            <Button type="submit" disabled={busy} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white h-12 rounded-xl font-bold">
               {busy ? "Signing in..." : "Login"} <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-            <p className="text-center text-gray-600">Don't have an account? <Link to="/Register" className="text-amber-600 font-semibold hover:underline">Register here</Link></p>
+            <p className="text-center text-gray-600">Don't have an account? <Link to="/Register" className="text-blue-600 font-semibold hover:underline">Register here</Link></p>
           </form>
         </div>
       </motion.div>

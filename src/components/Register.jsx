@@ -82,7 +82,7 @@ export default function Register() {
           <ArrowLeft className="w-4 h-4" /> Back to Login
         </Link>
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-8 text-center">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-center">
             <img src={LOGO_URL} alt="Konect" className="w-20 h-20 rounded-2xl mx-auto mb-4 object-cover shadow-lg" />
             <h1 className="text-2xl font-bold text-white">Konect Registration Form</h1>
           </div>
@@ -96,7 +96,7 @@ export default function Register() {
               <Label>Username *</Label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Input value={form.username} onChange={e => { setForm({ ...form, username: e.target.value }); if (usernameError) setUsernameError(""); }} onBlur={checkUsername} placeholder="Choose a username" className={`pl-12 ${usernameError ? "border-red-400" : ""}`} required />
+                <Input value={form.username} onChange={e => { setForm({ ...form, username: e.target.value }); if (usernameError) setUsernameError(""); }} onBlur={checkUsername} placeholder="Choose a username" className={`pl-12 ${usernameError ? "border-red-400" : ""}`} focus="blue" required />
               </div>
               {usernameError && <p className="text-sm text-red-500 font-medium">{usernameError}</p>}
             </div>
@@ -104,7 +104,7 @@ export default function Register() {
               <Label>Password *</Label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Input type={showPwd ? "text" : "password"} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 6 characters" className="pl-12 pr-12" required />
+                <Input type={showPwd ? "text" : "password"} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 6 characters" className="pl-12 pr-12" focus="blue" required />
                 <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                   {showPwd ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -114,13 +114,13 @@ export default function Register() {
               <Label>Confirm Password *</Label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Input type={showPwd ? "text" : "password"} value={form.confirm_password} onChange={e => setForm({ ...form, confirm_password: e.target.value })} placeholder="Re-enter your password" className="pl-12" required />
+                <Input type={showPwd ? "text" : "password"} value={form.confirm_password} onChange={e => setForm({ ...form, confirm_password: e.target.value })} placeholder="Re-enter your password" className="pl-12" focus="blue" required />
               </div>
             </div>
-            <Button type="submit" disabled={busy} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white h-12 rounded-xl font-bold">
+            <Button type="submit" disabled={busy} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white h-12 rounded-xl font-bold">
               {busy ? "Submitting..." : "Submit Registration"} <UserPlus className="ml-2 w-5 h-5" />
             </Button>
-            <p className="text-center text-gray-600">Already have an account? <Link to="/MemberLogin" className="text-amber-600 font-semibold hover:underline">Login here</Link></p>
+            <p className="text-center text-gray-600">Already have an account? <Link to="/MemberLogin" className="text-blue-600 font-semibold hover:underline">Login here</Link></p>
             <a href="https://forms.gle/bMLvWgG2KGfYXzBz8" target="_blank" rel="noopener noreferrer">
               <Button type="button" className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold h-12 rounded-xl">
                 Membership Terms & Conditions
