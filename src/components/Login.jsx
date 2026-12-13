@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { saveMemberSession } from "../lib/auth";
+import { getLastUsedLogin, getSavedLogins, saveLogin } from "../lib/loginCredentials";
 import { saveResellerRef, clearResellerRef } from "../lib/resellerRef";
 import { Button, Input, Label } from "./ui";
 
@@ -13,8 +14,22 @@ const LOGO_URL = "https://media.base44.com/images/public/6b1c2989db357b74cd66f94
 export default function Login() {
   const nav = useNavigate();
   const [form, setForm] = useState({ username: "", password: "" });
+  // Password stays visible by default, including when a saved login is auto-filled.
   const [showPwd, setShowPwd] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [savedLogins, setSavedLogins] = useState([]);
+
+  // Prefill the credential used last on this device so it never has to be retyped.
+  useEffect(() => {
+    const last = getLastUsedLogin();
+    if (last) setForm({ username: last.username, password: last.password });
+    setSavedLogins(getSavedLogins());
+  }, []);
+
+  function fillSavedLogin(entry) {
+    setForm({ username: entry.username, password: entry.password });
+    setShowPwd(true);
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -37,6 +52,9 @@ export default function Login() {
         return;
       }
       saveMemberSession(member.id, member.username);
+      // Remember this credential on the device (most recent becomes the default).
+      saveLogin(form.username, form.password);
+      setSavedLogins(getSavedLogins());
       // Keep the member locked to the reseller they registered under.
       if (member.referrer_id) {
         const { data: ref } = await supabase.from("members").select("username").eq("id", member.referrer_id).limit(1);
@@ -92,6 +110,27 @@ export default function Login() {
                 </button>
               </div>
             </div>
+            {savedLogins.length > 0 && (
+              <div className="space-y-2">
+                <Label>Saved on this device</Label>
+                <div className="flex flex-wrap gap-2">
+                  {savedLogins.map(entry => {
+                    const active = entry.username.toLowerCase() === form.username.toLowerCase();
+                    return (
+                      <button
+                        key={entry.username}
+                        type="button"
+                        onClick={() => fillSavedLogin(entry)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${active ? "border-amber-400 bg-amber-50 text-amber-700" : "border-gray-200 text-gray-600 hover:border-amber-300 hover:bg-amber-50/60"}`}
+                      >
+                        <User className="w-4 h-4" /> {entry.username}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-gray-500">Tap an account to fill in both fields.</p>
+              </div>
+            )}
             <Button type="submit" disabled={busy} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white h-12 rounded-xl font-bold">
               {busy ? "Signing in..." : "Login"} <ArrowRight className="ml-2 w-5 h-5" />
             </Button>

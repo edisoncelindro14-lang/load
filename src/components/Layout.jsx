@@ -47,7 +47,9 @@ export default function Layout({ children, currentPageName }) {
 
   function handleLogout() {
     clearMemberSession();
-    nav("/MemberLogin");
+    setMobileOpen(false);
+    // Always land on the login page (never the public landing/shop page).
+    nav("/MemberLogin", { replace: true });
   }
 
   if (currentPageName === "Register" || currentPageName === "MemberLogin") {
