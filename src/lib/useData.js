@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 // useCallback is used below for memoizing updateLocalRecord/addLocalRecord
 import { supabase } from "./supabase";
 import { backendAvailable } from "./backend";
-import { FALLBACK_PRODUCTS } from "./helpers";
+import { FALLBACK_PRODUCTS, productCategory } from "./helpers";
 import { getSessionMemberId } from "./auth";
 import { buildProductQuery } from "./productQuery";
 import { applyResellerView, applyResellerPatch, findResellerProduct } from "./resellerProducts";
@@ -136,9 +136,26 @@ export function useProductPage({ category = "all", network = "all", query = "", 
 
   useEffect(() => {
     let cancelled = false;
-    // No reachable Supabase project (dev preview): the pages render the bundled
-    // catalogue when the server returns nothing.
-    if (!backendAvailable) { setRows([]); setTotal(0); setIsLoading(false); return; }
+    // No reachable Supabase project (dev preview): search and filters run over the
+    // bundled catalogue, so typing or picking a tab never empties the grid.
+    if (!backendAvailable) {
+      const term = String(query || "").trim().toLowerCase();
+      const matches = FALLBACK_PRODUCTS.filter(p => {
+        if (activeOnly && p.is_active === false) return false;
+        if (category && category !== "all" && productCategory(p) !== category) return false;
+        if (network && network !== "all" && p.network !== network) return false;
+        if (!term) return true;
+        return `${p.name} ${p.description || ""} ${p.network || ""}`.toLowerCase().includes(term);
+      });
+      const ordered = sort === "price"
+        ? [...matches].sort((a, b) => a.price - b.price || String(a.name).localeCompare(String(b.name)))
+        : matches;
+      const from = page * pageSize;
+      setRows(ordered.slice(from, from + pageSize));
+      setTotal(ordered.length);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     const t = setTimeout(async () => {
       try {
