@@ -174,6 +174,32 @@ export function getResellerPrice(product, adjustments, overrides) {
   return Number.isFinite(own) && own > 0 ? Math.round(own) : getFinalPrice(product, adjustments);
 }
 
+// A reseller can rename, re-photo or hide cards in their OWN shop without
+// touching the shared products table. Those edits live in one system_settings row:
+//   setting_key = "reseller_shop_<memberId>", setting_value = JSON { [productId]: {...fields} }
+export function resellerShopKey(resellerId) {
+  return `reseller_shop_${resellerId}`;
+}
+
+export function getResellerShopOverrides(settings = [], resellerId) {
+  if (!resellerId) return {};
+  const row = (settings || []).find(s => s.setting_key === resellerShopKey(resellerId));
+  if (!row?.setting_value) return {};
+  try {
+    const parsed = JSON.parse(row.setting_value);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// Applies a reseller's card edits to a product list and drops the cards they hid.
+export function applyResellerShopOverrides(products = [], overrides = {}) {
+  return (products || [])
+    .map(p => (overrides[p.id] ? { ...p, ...overrides[p.id] } : p))
+    .filter(p => p.is_active !== false);
+}
+
 export function getDiscountPercent(product) {
   if (product.discount_percent) return Number(product.discount_percent);
   if (product.load_amount && product.price > product.load_amount) {

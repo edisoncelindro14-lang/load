@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { payFromWallet, summarizeOrders } from "../lib/orders";
 import { useTable, useCurrentMember, useProductPage, useProductCount } from "../lib/useData";
 import { money, FALLBACK_PRODUCTS, SHOP_CATEGORIES,
-  getProductBadge, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, calculateWalletBalance, isJoytelRecharge, needsMobile, deliveryFor, isEsimProduct } from "../lib/helpers";
+  getProductBadge, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, getResellerShopOverrides, applyResellerShopOverrides, calculateWalletBalance, isJoytelRecharge, needsMobile, deliveryFor, isEsimProduct } from "../lib/helpers";
 import { useCart } from "../lib/CartContext";
 import { Button, Input } from "./ui";
 import ProductCard from "./ProductCard";
@@ -38,7 +38,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
 
   const { data: members = [] } = useTable("members", { enabled: !readOnly });
   const { data: transactions = [], addLocalRecord: addLocalTx, refetch: refetchTx } = useTable("transactions", { enabled: !readOnly });
-  const { data: shopSettings = [] } = useTable("system_settings");
+  const { data: shopSettings = [], refetch: refetchSettings } = useTable("system_settings");
   // Admin-set surcharge per category (load / esim / sim), added to every card's price.
   const priceAdjustments = getCategoryAdjustments(shopSettings);
   // Reseller shop link (/Shop/:username): resolve the reseller and their price tags.
@@ -49,7 +49,13 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
   const reseller = resellerUsername
     ? resellerRows.find(m => String(m.username || "").toLowerCase() === String(resellerUsername).toLowerCase())
     : lockedReseller;
-  const resellerPrices = useMemo(() => getResellerPrices(shopSettings, reseller?.id), [shopSettings, reseller?.id]);
+  // A reseller editing their own shop only changes that shop: card overrides and
+  // price tags are stored per member and applied only when that shop is shown.
+  const ownResellerId = currentMember?.role === "reseller" ? currentMember.id : null;
+  const shopOwnerId = reseller?.id || ownResellerId;
+  const resellerPrices = useMemo(() => getResellerPrices(shopSettings, shopOwnerId), [shopSettings, shopOwnerId]);
+  const shopOverrides = useMemo(() => getResellerShopOverrides(shopSettings, shopOwnerId), [shopSettings, shopOwnerId]);
+  const withShopOverrides = (list) => applyResellerShopOverrides(list, shopOverrides);
   const hasResellerPrices = Object.keys(resellerPrices).length > 0;
   const memberRole0 = currentMember?.role;
   const canSeeInactive = !readOnly && (memberRole0 === "super_admin" || memberRole0 === "admin" || memberRole0 === "reseller" || currentMember?.username === "dok");
@@ -77,13 +83,15 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
 
   const memberRole = currentMember?.role;
   const canManage = !readOnly && (memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller" || currentMember?.username === "dok");
+  // Adding a card writes to the shared catalog, so only admins may do it.
+  const canAddProduct = memberRole === "super_admin" || memberRole === "admin" || currentMember?.username === "dok";
 
   const productCountAll = useProductCount();
   // No catalogue rows are readable (empty/unavailable database): show the built-in
   // demo products, and search/category must filter those too — otherwise typing
   // anything into the search box would hide every card.
   const showFallback = !topLoading && !productsLoading && topProducts.length === 0;
-  const orderedProducts = showFallback ? sortProductsByOrder(FALLBACK_PRODUCTS) : topProducts;
+  const orderedProducts = showFallback ? withShopOverrides(sortProductsByOrder(FALLBACK_PRODUCTS)) : withShopOverrides(topProducts);
   const searchTerm = search.trim().toLowerCase();
   const matchesSearch = p => !searchTerm || [p.name, p.description, p.network, p.category]
     .some(v => String(v || "").toLowerCase().includes(searchTerm));
@@ -91,7 +99,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
     ? orderedProducts
         .filter(p => p.category === filterCategory && filterCategory !== "sim" && matchesSearch(p))
         .sort((a, b) => getFinalPrice(a, priceAdjustments) - getFinalPrice(b, priceAdjustments))
-    : products;
+    : withShopOverrides(products);
 
   const walletBalance = currentMember ? calculateWalletBalance(transactions, currentMember.id) : 0;
 
@@ -120,6 +128,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
       else addLocalRecord(updatedProduct);
       setSortVersion(v => v + 1);
     } else { refetchProducts(); }
+    refetchSettings();
     setEditProduct(null);
     nav("/");
   }
@@ -275,7 +284,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
       <section id="all-products" className="mb-10 scroll-mt-20">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-bold text-gray-900">All Products <span className="text-gray-400 text-base font-normal">({showFallback ? filtered.length : total} items)</span></h2>
-          {canManage && <Button onClick={() => setEditProduct({})} className="bg-indigo-600 hover:bg-indigo-700 text-white"><Plus className="w-4 h-4" /> Add Product</Button>}
+          {canAddProduct && <Button onClick={() => setEditProduct({})} className="bg-indigo-600 hover:bg-indigo-700 text-white"><Plus className="w-4 h-4" /> Add Product</Button>}
         </div>
 
         {/* Category tabs + search */}
@@ -418,7 +427,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
       )}
 
       {/* Edit modal */}
-      {editProduct && <ProductEditModal product={editProduct} onClose={() => setEditProduct(null)} onSaved={handleEditSaved} />}
+      {editProduct && <ProductEditModal product={editProduct} onClose={() => setEditProduct(null)} onSaved={handleEditSaved} resellerId={ownResellerId} settings={shopSettings} />}
     </div>
   );
 }

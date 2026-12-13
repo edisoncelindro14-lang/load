@@ -16,6 +16,11 @@ Placeholder values in `.env.base44-defaults` let the landing page render before 
 ## Login persistence (device-local)
 `src/lib/loginCredentials.js` owns saved member logins: localStorage key `konect_saved_logins_v1`, most-recently-used first, deduped by username, capped at 10. `Login.jsx` prefills the last-used username and password, lists saved accounts so one tap fills both fields, keeps the password visible by default, and calls `saveLogin()` only after a successful sign-in. Logout clears the session and always lands on `/MemberLogin`. Keep this behaviour inside that module so edits and merges on other branches don't diverge the login flow.
 
+## Reseller shop edits (isolated per reseller)
+A reseller editing a product card changes **only their own shop**. Card details (name, image, description, category, discount, hidden) are stored in `system_settings` as `reseller_shop_<memberId>` (JSON keyed by product id); the price goes to the existing `reseller_prices_<memberId>` row. Only admins/super_admins write the shared `products` table — resellers no longer get the "Add Product" button for that reason.
+
+`ShopHome` and `ProductDetail` apply a shop owner's overrides only when that shop is shown: a `/Shop/:username` link, a member locked to that reseller via `referrer_id`, or the reseller's own view. Deleting a card as a reseller hides it in their shop only. Keep new product-card rendering behind `applyResellerShopOverrides()` so other resellers' and the admin's shop stay untouched.
+
 ## Supabase backend setup (user does this in their own Supabase project)
 1. Run `supabase/migrations/001_initial_schema.sql` then `002_redeem_function.sql`.
 2. Run `supabase/migrations/005_roles_and_product_images.sql` through `008_staff_role.sql` (adds the `staff` role to the DB constraint — required for the staff promotion system).
