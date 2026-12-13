@@ -11,16 +11,14 @@ import { productFromCatalog } from "../lib/joytelCatalog";
 import { saveResellerPatch, addResellerProduct, hideResellerProduct } from "../lib/resellerProducts";
 
 export default function ProductEditModal({ product, onClose, onSaved, scopeMemberId = null }) {
-  // Fallback products use string IDs like "fl-g50" — not real DB records.
-  // Treat them as new products so we create a DB record instead of failing to update.
+  // Fallback products use string IDs like "fl-g50" — not real DB records, so a
+  // non-reseller edit of one creates a DB record instead of failing to update it.
   const isUUID = (id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-  const isLocalOnly = typeof product?.id === "string" && product.id.startsWith("local-");
-  // A reseller edits their own private copy, which is either a shared row or a
-  // product they created themselves ("local-" ids). Everyone else edits the
-  // shared catalogue.
-  const isEditing = scopeMemberId
-    ? !!product?.id && (isUUID(product.id) || isLocalOnly)
-    : !!product?.id && isUUID(product.id);
+  // A reseller edits their own private copy of any card they can see: a shared DB
+  // row, a card they created, or one of the bundled catalogue cards shown while the
+  // server has no products. Patching by id keeps that card in place; treating it as
+  // a new product would leave the original card untouched and add a duplicate.
+  const isEditing = scopeMemberId ? !!product?.id : !!product?.id && isUUID(product.id);
   const [form, setForm] = useState({
     name: product?.name || "",
     price: product?.price || "",

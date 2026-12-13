@@ -102,8 +102,8 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
       else addLocalRecord(updatedProduct);
       setSortVersion(v => v + 1);
     } else { refetchProducts(); }
+    // Stay on the product grid: navigating away here made the edited cards look lost.
     setEditProduct(null);
-    nav("/");
   }
 
   async function handleCheckout(paymentMethod) {

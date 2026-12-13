@@ -150,9 +150,12 @@ export function useProductPage({ category = "all", network = "all", query = "", 
       const ordered = sort === "price"
         ? [...matches].sort((a, b) => a.price - b.price || String(a.name).localeCompare(String(b.name)))
         : matches;
+      // A reseller's private edits (renames, removals, their own products) apply on
+      // top of the bundled catalogue exactly as they do on the server rows.
+      const view = applyResellerView(ordered, getSessionMemberId(), { category, network, query, activeOnly });
       const from = page * pageSize;
-      setRows(ordered.slice(from, from + pageSize));
-      setTotal(ordered.length);
+      setRows(view.rows.slice(from, from + pageSize));
+      setTotal(view.rows.length);
       setIsLoading(false);
       return;
     }
