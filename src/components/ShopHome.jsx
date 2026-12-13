@@ -79,11 +79,18 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
   const canManage = !readOnly && (memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller" || currentMember?.username === "dok");
 
   const productCountAll = useProductCount();
-  const noFilters = !search;
-  const showFallback = !topLoading && !productsLoading && total === 0 && noFilters;
+  // No catalogue rows are readable (empty/unavailable database): show the built-in
+  // demo products, and search/category must filter those too — otherwise typing
+  // anything into the search box would hide every card.
+  const showFallback = !topLoading && !productsLoading && topProducts.length === 0;
   const orderedProducts = showFallback ? sortProductsByOrder(FALLBACK_PRODUCTS) : topProducts;
-  const filtered = showFallback && filterCategory !== "sim"
-    ? orderedProducts.filter(p => p.category === filterCategory).sort((a, b) => getFinalPrice(a, priceAdjustments) - getFinalPrice(b, priceAdjustments))
+  const searchTerm = search.trim().toLowerCase();
+  const matchesSearch = p => !searchTerm || [p.name, p.description, p.network, p.category]
+    .some(v => String(v || "").toLowerCase().includes(searchTerm));
+  const filtered = showFallback
+    ? orderedProducts
+        .filter(p => p.category === filterCategory && filterCategory !== "sim" && matchesSearch(p))
+        .sort((a, b) => getFinalPrice(a, priceAdjustments) - getFinalPrice(b, priceAdjustments))
     : products;
 
   const walletBalance = currentMember ? calculateWalletBalance(transactions, currentMember.id) : 0;
@@ -213,7 +220,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
             </div>
             <Link to="/Wallet"><Button size="sm" variant="outline" className="ml-2 border-emerald-300 text-emerald-700">Top Up</Button></Link>
           </div>
-          <button onClick={() => setCheckoutOpen(true)} className="relative flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl shadow-lg transition-all">
+          <button onClick={() => setCheckoutOpen(true)} className="relative hidden sm:flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl shadow-lg transition-all">
             <ShoppingCart className="w-5 h-5" /> Cart
             {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold">{cart.length}</span>}
           </button>
@@ -222,12 +229,12 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
       {/* Search bar above product gallery */}
       <div className="mb-6">
         <div className="relative max-w-2xl mx-auto">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-indigo-500" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search products, networks, categories..."
-            className="w-full h-12 pl-12 pr-4 rounded-full border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm shadow-sm"
+            className="w-full h-14 pl-12 pr-4 rounded-full border-2 border-indigo-300 bg-white outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 transition-all text-base shadow-lg shadow-indigo-200/60 placeholder:text-gray-400"
           />
         </div>
       </div>
@@ -273,10 +280,19 @@ export default function ShopHome({ readOnly = false, headerSearch = "", reseller
 
         {/* Category tabs + search */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          <div className="flex gap-2 flex-wrap">
-            {SHOP_CATEGORIES.map(cat => (
-              <button key={cat.id} onClick={() => setFilterCategory(cat.id)} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${filterCategory === cat.id ? "bg-indigo-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>{cat.label}</button>
-            ))}
+          <div className="flex items-center gap-2">
+            <div className="flex gap-2 flex-wrap flex-1">
+              {SHOP_CATEGORIES.map(cat => (
+                <button key={cat.id} onClick={() => setFilterCategory(cat.id)} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${filterCategory === cat.id ? "bg-indigo-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>{cat.label}</button>
+              ))}
+            </div>
+            {/* Cart button moved here on mobile */}
+            {currentMember && (
+              <button onClick={() => setCheckoutOpen(true)} aria-label="Cart" className="relative flex sm:hidden shrink-0 items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-md transition-all">
+                <ShoppingCart className="w-4 h-4" /> Cart
+                {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">{cart.length}</span>}
+              </button>
+            )}
           </div>
           <div className="relative flex-1 sm:max-w-xs sm:ml-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />

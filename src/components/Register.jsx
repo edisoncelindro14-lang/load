@@ -76,7 +76,7 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f2e9cc] via-[#f7f1de] to-[#e9dfbe] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-[#e3ecf9] via-[#f2f7fd] to-[#d8e5f5] flex items-center justify-center p-6">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <Link to="/MemberLogin" className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 font-medium">
           <ArrowLeft className="w-4 h-4" /> Back to Login

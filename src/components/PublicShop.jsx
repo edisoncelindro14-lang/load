@@ -24,7 +24,7 @@ export default function PublicShop({ children, resellerUsername = "" }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f0e6c8]">
+    <div className="min-h-screen bg-[#e4edf9]">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -35,12 +35,12 @@ export default function PublicShop({ children, resellerUsername = "" }) {
 
           {/* Search bar (hidden on mobile) */}
           <div className="hidden md:flex flex-1 max-w-md relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-500" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search products, categories..."
-              className="w-full h-10 pl-10 pr-4 rounded-full border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm"
+              className="w-full h-10 pl-10 pr-4 rounded-full border-2 border-indigo-300 bg-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm shadow-sm shadow-indigo-200/60"
             />
           </div>
 

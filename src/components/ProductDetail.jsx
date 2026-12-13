@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, ChevronLeft, Zap, Smartphone, Store, Check, Pencil, Star, Radio } from "lucide-react";
+import { ShoppingCart, ChevronLeft, Store, Check, Pencil, Star, Radio } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTable, useCurrentMember, useProduct, useProductPage } from "../lib/useData";
 import { payFromWallet, summarizeOrders } from "../lib/orders";
-import { money, NETWORK_COLORS, FALLBACK_PRODUCTS,
+import { money, FALLBACK_PRODUCTS, DEFAULT_PRODUCT_IMAGE,
   getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
   productCategory, joytelBadgeLabel, joytelTypeName, networkLabel, brandText } from "../lib/helpers";
 import { Button, Input } from "./ui";
@@ -98,7 +98,6 @@ export default function ProductDetail({ productId }) {
   const reviewCount = getProductReviewCount(product);
   const badge = getProductBadge(product);
   const discount = getDiscountPercent(product);
-  const gradient = NETWORK_COLORS[product.network] || "from-gray-400 to-gray-600";
 
   // Related products (same category or network, exclude current)
   const relatedProducts = (sameCategory.length > 0 ? sameCategory : FALLBACK_PRODUCTS)
@@ -159,13 +158,11 @@ export default function ProductDetail({ productId }) {
         {/* Product Image */}
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="relative">
           <div className="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden relative">
-            {product.image_url ? (
-              <img src={product.image_url} alt={product.name} className="w-full h-80 md:h-96 object-cover" />
-            ) : (
-              <div className={`h-80 md:h-96 bg-gradient-to-br ${gradient} flex items-center justify-center`}>
-                {hasSim ? <Smartphone className="w-24 h-24 text-white/80" /> : <Zap className="w-24 h-24 text-white/80" />}
-              </div>
-            )}
+            <img
+              src={product.image_url || DEFAULT_PRODUCT_IMAGE}
+              alt={product.name}
+              className={`w-full h-80 md:h-96 ${product.image_url ? "object-cover" : "object-contain p-10"}`}
+            />
             {/* Badges */}
             <div className="absolute top-3 left-3 flex flex-col gap-1">
               {badge === "best_seller" && <span className="text-xs font-bold px-2.5 py-1 rounded bg-orange-500 text-white">BEST SELLER</span>}
