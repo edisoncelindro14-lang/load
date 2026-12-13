@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 // useCallback is used below for memoizing updateLocalRecord/addLocalRecord
 import { supabase } from "./supabase";
+import { backendAvailable } from "./backend";
+import { FALLBACK_PRODUCTS } from "./helpers";
 import { getSessionMemberId } from "./auth";
 import { buildProductQuery } from "./productQuery";
 import { applyResellerView, applyResellerPatch, findResellerProduct } from "./resellerProducts";
@@ -24,6 +26,9 @@ export function useTable(tableName, options = {}) {
 
   const fetchData = useCallback(async () => {
     if (!enabled) return;
+    // No reachable Supabase project (dev preview): nothing to fetch, keep the
+    // bundled defaults the pages already fall back to.
+    if (!backendAvailable) { setData([]); setIsLoading(false); return; }
     setIsLoading(prev => prev || data.length === 0);
     try {
       const cacheKey = JSON.stringify({ tableName, filter, order, limit });
@@ -131,6 +136,9 @@ export function useProductPage({ category = "all", network = "all", query = "", 
 
   useEffect(() => {
     let cancelled = false;
+    // No reachable Supabase project (dev preview): the pages render the bundled
+    // catalogue when the server returns nothing.
+    if (!backendAvailable) { setRows([]); setTotal(0); setIsLoading(false); return; }
     setIsLoading(true);
     const t = setTimeout(async () => {
       try {
@@ -180,6 +188,14 @@ export function useProduct(id) {
     (async () => {
       try {
         const memberId = getSessionMemberId();
+        if (!backendAvailable) {
+          // Offline dev preview: the bundled catalogue stands in for the server.
+          const bundled = findResellerProduct(memberId, id)
+            || FALLBACK_PRODUCTS.find(p => String(p.id) === String(id))
+            || null;
+          if (!cancelled) { setProduct(applyResellerPatch(bundled, memberId)); setIsLoading(false); }
+          return;
+        }
         // A product the reseller created themselves never exists on the server.
         const local = findResellerProduct(memberId, id);
         if (local) {
@@ -206,6 +222,7 @@ export function useProductCount() {
   const [count, setCount] = useState(null);
   useEffect(() => {
     let cancelled = false;
+    if (!backendAvailable) { setCount(null); return; }
     supabase.from("products").select("id", { count: "exact", head: true })
       .then(({ count: c }) => { if (!cancelled) setCount(c ?? null); });
     return () => { cancelled = true; };

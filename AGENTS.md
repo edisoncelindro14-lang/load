@@ -6,6 +6,9 @@ React 18 + Vite 6 frontend. Backend is an external Supabase project (Postgres + 
 ## Run
 `docker compose -f docker-compose.base44.yml up -d` — Vite dev server on host port 3000 (container 5173), bind-mounted from source with live reload. `npm install` runs at container start.
 
+## Preview without a reachable Supabase project
+`vite.config.js` resolves the host of `VITE_SUPABASE_URL` once when the dev server starts. If it does not resolve (stale or placeholder project), `src/lib/backend.js` reports the backend as unavailable, the data hooks in `src/lib/useData.js` skip their Supabase calls, and the pages render the bundled `FALLBACK_PRODUCTS` catalogue — so the preview shows the shop instead of failed-request errors. Production builds are never probed; they always talk to Supabase. Replace `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` with a live project to get real data.
+
 ## Secrets (required)
 The app crashes on load without valid Supabase credentials because `src/lib/supabase.js` calls `createClient(...)` at import time.
 - `VITE_SUPABASE_URL` — Supabase project URL
