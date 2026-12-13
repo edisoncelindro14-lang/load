@@ -12,6 +12,7 @@ import { Button, Input } from "./ui";
 import { useCart } from "../lib/CartContext";
 import ProductCard from "./ProductCard";
 import ProductEditModal from "./ProductEditModal";
+import { isResellerMember } from "../lib/resellerProducts";
 
 export default function ProductDetail({ productId }) {
   const { id: paramId } = useParams();
@@ -52,6 +53,8 @@ export default function ProductDetail({ productId }) {
 
   const memberRole = currentMember?.role;
   const canManage = memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller" || currentMember?.username === "dok";
+  // Reseller edits stay in their own copy of the catalogue (see resellerProducts).
+  const resellerScope = isResellerMember(currentMember) ? currentMember.id : null;
 
   const walletBalance = currentMember ? calculateWalletBalance(transactions, currentMember.id) : 0;
 
@@ -316,6 +319,7 @@ export default function ProductDetail({ productId }) {
         {editProduct && (
           <ProductEditModal
             product={editProduct}
+            scopeMemberId={resellerScope}
             onClose={() => setEditProduct(null)}
             onSaved={(updatedProduct) => {
               if (updatedProduct?.id && updatedProduct.id !== id) {

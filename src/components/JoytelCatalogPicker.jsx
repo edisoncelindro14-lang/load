@@ -4,6 +4,7 @@ import { X, Search, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { createRecord } from "../lib/useData";
 import { loadJoytelCatalog, searchCatalog, productFromCatalog } from "../lib/joytelCatalog";
+import { addResellerProduct } from "../lib/resellerProducts";
 import { Button, Input, Label } from "./ui";
 
 /**
@@ -11,7 +12,7 @@ import { Button, Input, Label } from "./ui";
  *  mode "pick":   click one row, onPick(row) fills code, type and name in the product form.
  *  mode "import": tick rows, type a selling price for each, create them as hidden products.
  */
-export default function JoytelCatalogPicker({ mode = "pick", onClose, onPick, onImported }) {
+export default function JoytelCatalogPicker({ mode = "pick", onClose, onPick, onImported, scopeMemberId = null }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState(mode === "import" ? "philippines" : "");
@@ -39,12 +40,17 @@ export default function JoytelCatalogPicker({ mode = "pick", onClose, onPick, on
     let ok = 0, failed = 0;
     for (const r of chosen) {
       try {
-        await createRecord("products", productFromCatalog(r, priceOf(r.code)));
+        const product = productFromCatalog(r, priceOf(r.code));
+        // A reseller's import lands in their own shop only; admins write the shared catalogue.
+        if (scopeMemberId) addResellerProduct(scopeMemberId, product);
+        else await createRecord("products", product);
         ok++;
       } catch (e) { console.error("Import failed", r.code, e); failed++; }
     }
     setBusy(false);
-    toast[failed ? "error" : "success"](`${ok} imported (hidden)${failed ? `, ${failed} failed` : ""}. Review the prices, then switch them on.`);
+    toast[failed ? "error" : "success"](scopeMemberId
+      ? `${ok} added to your shop${failed ? `, ${failed} failed` : ""}. They stay private to you.`
+      : `${ok} imported (hidden)${failed ? `, ${failed} failed` : ""}. Review the prices, then switch them on.`);
     onImported?.();
     onClose();
   }

@@ -12,6 +12,7 @@ import { Button, Input } from "./ui";
 import ProductCard from "./ProductCard";
 import ProductEditModal from "./ProductEditModal";
 import { sortProductsByOrder } from "../lib/productSort";
+import { isResellerMember } from "../lib/resellerProducts";
 
 const PAGE_SIZE = 24;
 
@@ -68,6 +69,8 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
 
   const memberRole = currentMember?.role;
   const canManage = !readOnly && (memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller" || currentMember?.username === "dok");
+  // Reseller edits stay in their own copy of the catalogue (see resellerProducts).
+  const resellerScope = isResellerMember(currentMember) ? currentMember.id : null;
 
   const productCountAll = useProductCount();
   const noFilters = !search;
@@ -376,7 +379,7 @@ export default function ShopHome({ readOnly = false, headerSearch = "" }) {
       )}
 
       {/* Edit modal */}
-      {editProduct && <ProductEditModal product={editProduct} onClose={() => setEditProduct(null)} onSaved={handleEditSaved} />}
+      {editProduct && <ProductEditModal product={editProduct} scopeMemberId={resellerScope} onClose={() => setEditProduct(null)} onSaved={handleEditSaved} />}
     </div>
   );
 }

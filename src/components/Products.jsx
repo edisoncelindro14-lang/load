@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ShoppingCart, X, Wallet, Check, Plus } from "lucide-react";
 import toast from "react-hot-toast";
@@ -12,6 +12,7 @@ import ProductCard from "./ProductCard";
 import ProductEditModal from "./ProductEditModal";
 import JoytelCatalogPicker from "./JoytelCatalogPicker";
 import { sortProductsByOrder, persistProductOrder } from "../lib/productSort";
+import { isResellerMember } from "../lib/resellerProducts";
 
 const PAGE_SIZE = 24;
 
@@ -19,7 +20,6 @@ export default function Products() {
   const [search, setSearch] = useState("");
   const [filterNetwork, setFilterNetwork] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
-  const nav = useNavigate();
   const { cart, addToCart: cartAddToCart, removeFromCart, updateQty, clearCart } = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [mobileNumber, setMobileNumber] = useState("");
@@ -59,6 +59,9 @@ export default function Products() {
   const canManage = memberRole === "super_admin" || memberRole === "admin" || memberRole === "reseller" || currentMember?.username === "dok";
   // Only admins/super_admins may reorder product cards via drag-and-drop.
   const canReorder = memberRole === "super_admin" || memberRole === "admin";
+  // A reseller's edits are private to them: pass their id so the modal keeps the
+  // change local instead of rewriting the shared catalogue.
+  const resellerScope = isResellerMember(currentMember) ? currentMember.id : null;
 
   const noFilters = !search && filterNetwork === "all" && filterCategory === "all";
   const showFallback = !productsLoading && total === 0 && noFilters;
@@ -88,7 +91,6 @@ export default function Products() {
       refetchProducts();
     }
     setEditProduct(null);
-    nav("/");
   }
 
   function handleDragStart(e, id) {
@@ -347,7 +349,7 @@ export default function Products() {
       )}
 
       <AnimatePresence>
-        {showImport && <JoytelCatalogPicker mode="import" onClose={() => setShowImport(false)} onImported={refetchProducts} />}
+        {showImport && <JoytelCatalogPicker mode="import" scopeMemberId={resellerScope} onClose={() => setShowImport(false)} onImported={refetchProducts} />}
       </AnimatePresence>
 
       {/* Product edit modal */}
@@ -355,6 +357,7 @@ export default function Products() {
         {editProduct && (
           <ProductEditModal
             product={editProduct}
+            scopeMemberId={resellerScope}
             onClose={() => setEditProduct(null)}
             onSaved={handleEditSaved}
           />

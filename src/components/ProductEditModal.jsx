@@ -8,12 +8,19 @@ import { NETWORKS, NETWORK_COLORS } from "../lib/helpers";
 import { Button, Input, Label, Badge } from "./ui";
 import JoytelCatalogPicker from "./JoytelCatalogPicker";
 import { productFromCatalog } from "../lib/joytelCatalog";
+import { saveResellerPatch, addResellerProduct, hideResellerProduct } from "../lib/resellerProducts";
 
-export default function ProductEditModal({ product, onClose, onSaved }) {
+export default function ProductEditModal({ product, onClose, onSaved, scopeMemberId = null }) {
   // Fallback products use string IDs like "fl-g50" — not real DB records.
   // Treat them as new products so we create a DB record instead of failing to update.
   const isUUID = (id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-  const isEditing = !!product?.id && isUUID(product.id);
+  const isLocalOnly = typeof product?.id === "string" && product.id.startsWith("local-");
+  // A reseller edits their own private copy, which is either a shared row or a
+  // product they created themselves ("local-" ids). Everyone else edits the
+  // shared catalogue.
+  const isEditing = scopeMemberId
+    ? !!product?.id && (isUUID(product.id) || isLocalOnly)
+    : !!product?.id && isUUID(product.id);
   const [form, setForm] = useState({
     name: product?.name || "",
     price: product?.price || "",
@@ -92,7 +99,19 @@ export default function ProductEditModal({ product, onClose, onSaved }) {
         joytel_warehouse: form.joytel_enabled ? form.joytel_warehouse.trim() : null,
       };
 
-      if (isEditing) {
+      if (scopeMemberId) {
+        // Reseller edits stay private to this reseller: the shared catalogue is
+        // never written, so no other reseller, admin or customer view changes.
+        if (isEditing) {
+          saveResellerPatch(scopeMemberId, product.id, payload);
+          toast.success("Product updated for your shop");
+          onSaved({ ...product, ...payload });
+        } else {
+          const created = addResellerProduct(scopeMemberId, payload);
+          toast.success("Product added to your shop");
+          onSaved(created);
+        }
+      } else if (isEditing) {
         const result = await updateRecord("products", product.id, payload);
         toast.success("Product updated");
         onSaved(result);
@@ -110,6 +129,13 @@ export default function ProductEditModal({ product, onClose, onSaved }) {
 
   async function handleDelete() {
     if (!isEditing) return;
+    if (scopeMemberId) {
+      if (!confirm(`Remove "${product.name}" from your shop? The shared product is kept for everyone else.`)) return;
+      hideResellerProduct(scopeMemberId, product.id);
+      toast.success("Removed from your shop");
+      onSaved();
+      return;
+    }
     if (!confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
     setSaving(true);
     try {

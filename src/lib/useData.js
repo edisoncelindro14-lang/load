@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "./supabase";
 import { getSessionMemberId } from "./auth";
 import { buildProductQuery } from "./productQuery";
+import { applyResellerView, applyResellerPatch, findResellerProduct } from "./resellerProducts";
 
 // In-flight request deduplication — when multiple components call useTable for the
 // same table simultaneously, only one request reaches Supabase and the result is shared.
@@ -142,8 +143,16 @@ export function useProductPage({ category = "all", network = "all", query = "", 
         ).range(from, from + pageSize - 1);
         if (error) throw error;
         if (cancelled) return;
-        setRows(data || []);
-        setTotal(count ?? (data || []).length);
+        // A reseller only ever sees their own private edits on top of the shared
+        // catalogue; for everyone else (and signed-out visitors) this is a no-op.
+        const view = applyResellerView(
+          data || [],
+          getSessionMemberId(),
+          { category, network, query, activeOnly },
+          { includeCreated: page === 0 },
+        );
+        setRows(view.rows);
+        setTotal(Math.max(0, (count ?? (data || []).length) + view.added - view.removed));
       } catch (e) {
         console.error("Error fetching products:", e);
         if (!cancelled) { setRows([]); setTotal(0); }
@@ -170,9 +179,16 @@ export function useProduct(id) {
     setIsLoading(true);
     (async () => {
       try {
-        const { data, error } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
-        if (error) throw error;
-        if (!cancelled) setProduct(data || null);
+        const memberId = getSessionMemberId();
+        // A product the reseller created themselves never exists on the server.
+        const local = findResellerProduct(memberId, id);
+        if (local) {
+          if (!cancelled) setProduct(local);
+        } else {
+          const { data, error } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
+          if (error) throw error;
+          if (!cancelled) setProduct(applyResellerPatch(data || null, memberId));
+        }
       } catch (e) {
         console.error("Error fetching product:", e);
         if (!cancelled) setProduct(null);
