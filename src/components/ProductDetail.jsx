@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { useTable, useCurrentMember, useProduct, useProductPage } from "../lib/useData";
 import { payFromWallet, summarizeOrders } from "../lib/orders";
 import { money, FALLBACK_PRODUCTS, DEFAULT_PRODUCT_IMAGE,
-  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
+  getProductRating, getProductReviewCount, getProductBadge, getDiscountPercent, getFinalPrice, getCategoryAdjustments, getResellerPrices, getResellerPrice, getResellerShopOverrides, applyResellerShopOverrides, calculateWalletBalance, isJoytelEsim, isJoytelRecharge, needsMobile, deliveryFor,
   productCategory, joytelBadgeLabel, joytelTypeName, networkLabel, brandText } from "../lib/helpers";
 import { Button, Input } from "./ui";
 import { useCart } from "../lib/CartContext";
@@ -44,7 +44,11 @@ export default function ProductDetail({ productId }) {
   const reseller = resellerUsername
     ? members.find(m => String(m.username || "").toLowerCase() === resellerUsername.toLowerCase())
     : lockedReseller;
-  const resellerPrices = getResellerPrices(shopSettings, reseller?.id);
+  // The shop owner's own card edits and price tags apply here too (their own view or their link).
+  const ownResellerId = currentMember?.role === "reseller" ? currentMember.id : null;
+  const shopOwnerId = reseller?.id || ownResellerId;
+  const resellerPrices = getResellerPrices(shopSettings, shopOwnerId);
+  const shopOverrides = getResellerShopOverrides(shopSettings, shopOwnerId);
   const { addToCart: cartAddToCart } = useCart();
 
   function addRelatedToCart(item) {
@@ -68,7 +72,8 @@ export default function ProductDetail({ productId }) {
 
   const walletBalance = currentMember ? calculateWalletBalance(transactions, currentMember.id) : 0;
 
-  const product = fetchedProduct || FALLBACK_PRODUCTS.find(p => String(p.id) === String(id));
+  const baseProduct = fetchedProduct || FALLBACK_PRODUCTS.find(p => String(p.id) === String(id));
+  const product = baseProduct && shopOverrides[baseProduct.id] ? { ...baseProduct, ...shopOverrides[baseProduct.id] } : baseProduct;
 
   if (!product) {
     if (productsLoading) {
@@ -100,7 +105,7 @@ export default function ProductDetail({ productId }) {
   const discount = getDiscountPercent(product);
 
   // Related products (same category or network, exclude current)
-  const relatedProducts = (sameCategory.length > 0 ? sameCategory : FALLBACK_PRODUCTS)
+  const relatedProducts = applyResellerShopOverrides(sameCategory.length > 0 ? sameCategory : FALLBACK_PRODUCTS, shopOverrides)
     .filter(p => p.id !== product.id && (p.category === product.category || p.network === product.network))
     .slice(0, 4);
 

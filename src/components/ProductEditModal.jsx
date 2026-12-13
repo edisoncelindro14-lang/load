@@ -4,12 +4,12 @@ import { X, Upload, Loader2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { updateRecord, createRecord, deleteRecord } from "../lib/useData";
 import { uploadToCloudinary } from "../lib/cloudinary";
-import { NETWORKS, NETWORK_COLORS } from "../lib/helpers";
+import { NETWORKS, NETWORK_COLORS, resellerShopKey, resellerPricesKey } from "../lib/helpers";
 import { Button, Input, Label, Badge } from "./ui";
 import JoytelCatalogPicker from "./JoytelCatalogPicker";
 import { productFromCatalog } from "../lib/joytelCatalog";
 
-export default function ProductEditModal({ product, onClose, onSaved }) {
+export default function ProductEditModal({ product, onClose, onSaved, resellerId = null, settings = [] }) {
   // Fallback products use string IDs like "fl-g50" — not real DB records.
   // Treat them as new products so we create a DB record instead of failing to update.
   const isUUID = (id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -70,6 +70,28 @@ export default function ProductEditModal({ product, onClose, onSaved }) {
     return await uploadToCloudinary(file, "products");
   }
 
+  // Reseller edits never touch the shared products table: they are stored as
+  // this reseller's own shop overrides (plus their price tag), so no other
+  // reseller's shop and no admin change is affected.
+  async function saveResellerOverride(details, price) {
+    const readJson = (key) => {
+      const row = (settings || []).find(s => s.setting_key === key);
+      try { return { row, value: JSON.parse(row?.setting_value || "{}") || {} }; } catch { return { row, value: {} }; }
+    };
+    const shop = readJson(resellerShopKey(resellerId));
+    const shopNext = { ...shop.value, [product.id]: { ...(shop.value[product.id] || {}), ...details } };
+    if (shop.row) await updateRecord("system_settings", shop.row.id, { setting_value: JSON.stringify(shopNext) });
+    else await createRecord("system_settings", { setting_key: resellerShopKey(resellerId), setting_value: JSON.stringify(shopNext) });
+
+    if (price) {
+      const tags = readJson(resellerPricesKey(resellerId));
+      const tagsNext = { ...tags.value, [product.id]: price };
+      if (tags.row) await updateRecord("system_settings", tags.row.id, { setting_value: JSON.stringify(tagsNext) });
+      else await createRecord("system_settings", { setting_key: resellerPricesKey(resellerId), setting_value: JSON.stringify(tagsNext) });
+    }
+    return shopNext[product.id];
+  }
+
   async function handleSave() {
     if (!form.name.trim()) { toast.error("Product name is required"); return; }
     if (!form.price || parseFloat(form.price) <= 0) { toast.error("Valid price is required"); return; }
@@ -92,7 +114,19 @@ export default function ProductEditModal({ product, onClose, onSaved }) {
         joytel_warehouse: form.joytel_enabled ? form.joytel_warehouse.trim() : null,
       };
 
-      if (isEditing) {
+      if (resellerId) {
+        const details = await saveResellerOverride({
+          name: payload.name,
+          description: payload.description,
+          category: payload.category,
+          network: payload.network,
+          image_url: payload.image_url,
+          is_active: payload.is_active,
+          discount_percent: payload.discount_percent,
+        }, payload.price);
+        toast.success("Saved to your shop only");
+        onSaved({ ...product, ...details, price: payload.price });
+      } else if (isEditing) {
         const result = await updateRecord("products", product.id, payload);
         toast.success("Product updated");
         onSaved(result);
@@ -110,14 +144,22 @@ export default function ProductEditModal({ product, onClose, onSaved }) {
 
   async function handleDelete() {
     if (!isEditing) return;
-    if (!confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
+    if (!confirm(resellerId
+      ? `Hide "${product.name}" from your shop? Other shops are not affected.`
+      : `Delete "${product.name}"? This cannot be undone.`)) return;
     setSaving(true);
     try {
-      await deleteRecord("products", product.id);
-      toast.success("Product deleted");
-      onSaved();
+      if (resellerId) {
+        await saveResellerOverride({ is_active: false }, null);
+        toast.success("Card hidden in your shop");
+        onSaved({ ...product, is_active: false });
+      } else {
+        await deleteRecord("products", product.id);
+        toast.success("Product deleted");
+        onSaved();
+      }
     } catch {
-      toast.error("Failed to delete product");
+      toast.error(resellerId ? "Failed to hide product" : "Failed to delete product");
     }
     setSaving(false);
   }
